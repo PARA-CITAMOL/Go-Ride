@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>RideLocal (GoRide) — Project Report &amp; Architecture Dossier</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root{
+    --blue:#2e6bff; --navy:#0f1b3d; --ink:#1b2233; --muted:#5b6579;
+    --line:#dde4f0; --soft:#f4f7fe; --soft2:#eef3ff; --amber:#a45a05; --amberbg:#fff7e8;
+    --green:#0b6b4f; --greenbg:#edfaf3; --red:#b42318; --redbg:#fef1ef;
+  }
+  @page{ size:A4; margin:15mm 13mm 16mm; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:"Segoe UI", system-ui, -apple-system, "Noto Sans Bengali", Arial, sans-serif;
+    font-size:9.8pt; line-height:1.55; color:var(--ink);
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  a{ color:var(--blue); text-decoration:none; }
+  p{ margin:6px 0 10px; }
+  strong{ color:#111827; }
+  code, pre, .mono{ font-family:Consolas, "Cascadia Mono", "Courier New", monospace; }
+  code{ font-size:0.9em; background:#f1f4fa; border:1px solid #e3e9f4; border-radius:4px; padding:0.5px 4px; }
+  pre{
+    font-size:7.6pt; line-height:1.42; background:#f7f9fd; border:1px solid var(--line);
+    border-left:3.5px solid var(--blue); border-radius:6px; padding:9px 11px; margin:6px 0 12px;
+    white-space:pre; overflow:hidden;
+  }
+  pre.wrap{ white-space:pre-wrap; overflow-wrap:anywhere; }
+  pre.tree{ font-size:7.05pt; line-height:1.36; }
+  .tree-note{ font-size:7.6pt; color:var(--muted); margin-top:-4px; }
+  .cover{
+    min-height:262mm; display:flex; flex-direction:column; break-after:page;
+    border:1px solid var(--line); border-radius:14px; overflow:hidden; background:#fff;
+  }
+  .cover-top{
+    background:linear-gradient(135deg,#0f1b3d 0%,#17306b 55%,#2e6bff 100%);
+    color:#fff; padding:30px 34px 28px; flex:0 0 auto;
+  }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .brand-mark{
+    width:42px; height:42px; border-radius:12px; background:#2e6bff; display:grid; place-items:center;
+    font-weight:800; font-size:15pt; color:#fff; border:2px solid rgba(255,255,255,.35);
+  }
+  .brand-name{ font-size:16pt; font-weight:800; letter-spacing:-0.02em; }
+  .brand-sub{ font-size:7.5pt; letter-spacing:.22em; text-transform:uppercase; color:rgba(255,255,255,.65); margin-top:1px; }
+  .cover-kicker{ margin-top:46px; font-size:8pt; letter-spacing:.26em; text-transform:uppercase; color:rgba(255,255,255,.7); }
+  .cover-title{ margin:10px 0 8px; font-size:30pt; line-height:1.08; font-weight:800; letter-spacing:-0.025em; }
+  .cover-title span{ color:#a9c4ff; }
+  .cover-lead{ max-width:150mm; color:rgba(255,255,255,.82); font-size:10.5pt; line-height:1.6; margin:0; }
+  .cover-body{ padding:26px 34px 10px; flex:1 1 auto; }
+  .cover-meta{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .cover-meta div{ border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--soft); }
+  .cover-meta dt{ font-size:7pt; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin:0 0 4px; }
+  .cover-meta dd{ margin:0; font-weight:700; font-size:9.5pt; color:var(--navy); }
+  .cover-note{
+    margin-top:16px; border-left:4px solid var(--blue); background:var(--soft2);
+    border-radius:0 8px 8px 0; padding:10px 14px; font-size:8.8pt; color:#2a3550;
+  }
+  .cover-foot{
+    padding:14px 34px 18px; display:flex; justify-content:space-between; align-items:center;
+    border-top:1px solid var(--line); color:var(--muted); font-size:8pt;
+  }
+  h2.section{
+    break-before:page; margin:0 0 4px; padding:12px 0 0; font-size:17pt; line-height:1.15;
+    letter-spacing:-0.02em; color:var(--navy); border-top:3px solid var(--blue);
+  }
+  h2.section .num{ color:var(--blue); margin-right:8px; }
+  h2.section + .section-sub{ color:var(--muted); font-size:9.5pt; margin:0 0 14px; }
+  h2.plain{ font-size:12.5pt; color:var(--navy); margin:16px 0 6px; letter-spacing:-0.01em; break-after:avoid; }
+  h3{ font-size:10.6pt; color:var(--navy); margin:13px 0 4px; break-after:avoid; }
+  h4{ font-size:9.6pt; color:#24325a; margin:10px 0 3px; break-after:avoid; }
+  .toc{ padding-top:2px; }
+  .toc h1{ font-size:20pt; letter-spacing:-0.02em; color:var(--navy); margin:0 0 2px; }
+  .toc p{ color:var(--muted); margin:0 0 14px; }
+  .toc-list{ list-style:none; margin:0; padding:0; columns:2; column-gap:22px; }
+  .toc-list li{ break-inside:avoid; border-bottom:1px dashed var(--line); padding:5.5px 0; font-size:9.3pt; display:flex; gap:8px; }
+  .toc-list li b{ color:var(--blue); min-width:17px; }
+  .toc-list li span{ color:var(--muted); display:block; font-size:7.8pt; }
+  .toc-box{ margin-top:14px; background:var(--soft); border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-size:8.6pt; }
+  table{ width:100%; border-collapse:collapse; margin:7px 0 12px; font-size:8.3pt; }
+  th{ background:var(--soft2); color:var(--navy); text-align:left; font-weight:700; padding:6px 7px; border:1px solid var(--line); font-size:7.9pt; }
+  td{ padding:5.5px 7px; border:1px solid var(--line); vertical-align:top; }
+  tr{ break-inside:avoid; }
+  tbody tr:nth-child(even) td{ background:#fafbfe; }
+  td code, th code{ font-size:0.86em; }
+  .callout{ border-radius:8px; padding:9px 12px; margin:8px 0 12px; font-size:8.9pt; border:1px solid var(--line); break-inside:avoid; }
+  .callout b.tag{ display:block; font-size:7pt; letter-spacing:.16em; text-transform:uppercase; margin-bottom:3px; }
+  .callout.info{ background:var(--soft2); border-color:#cfdcff; } .callout.info b.tag{ color:var(--blue); }
+  .callout.warn{ background:var(--amberbg); border-color:#f3ddb0; } .callout.warn b.tag{ color:var(--amber); }
+  .callout.good{ background:var(--greenbg); border-color:#bfe8d4; } .callout.good b.tag{ color:var(--green); }
+  .callout.red{ background:var(--redbg); border-color:#f6c9c4; } .callout.red b.tag{ color:var(--red); }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:8px 0 12px; }
+  .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:8px 0 12px; }
+  .card{ border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#fff; break-inside:avoid; }
+  .card h4{ margin:0 0 3px; font-size:9.4pt; color:var(--navy); }
+  .card p{ margin:0; font-size:8.5pt; color:#374151; }
+  .card .k{ font-size:7pt; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); display:block; margin-bottom:4px; }
+  .kpi{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:8px 0 12px; }
+  .kpi div{ border:1px solid var(--line); border-radius:10px; padding:9px 10px; background:var(--soft); }
+  .kpi b{ display:block; font-size:14pt; color:var(--navy); letter-spacing:-0.02em; line-height:1.1; }
+  .kpi span{ font-size:7.6pt; color:var(--muted); }
+  .flow{ margin:8px 0 12px; }
+  .flow-row{ display:flex; align-items:stretch; gap:6px; flex-wrap:wrap; }
+  .flow-box{
+    flex:1 1 0; min-width:110px; border:1px solid #cfdcff; background:var(--soft2); border-radius:8px;
+    padding:7px 9px; font-size:8pt; break-inside:avoid;
+  }
+  .flow-box b{ display:block; color:var(--navy); font-size:8.4pt; margin-bottom:2px; }
+  .flow-box small{ color:var(--muted); font-size:7.3pt; display:block; line-height:1.4; }
+  .flow-box.dark{ background:var(--navy); border-color:var(--navy); color:#dbe5ff; }
+  .flow-box.dark b{ color:#fff; } .flow-box.dark small{ color:#aebbe0; }
+  .flow-box.db{ background:#eafaf1; border-color:#bfe8d4; }
+  .arrow-down{ text-align:center; color:var(--blue); font-size:11pt; line-height:1.1; margin:1px 0; font-weight:700; }
+  .arrow-inline{ color:var(--blue); font-weight:700; padding:0 2px; }
+  .pill{ display:inline-block; font-size:7.2pt; font-weight:700; letter-spacing:.06em; text-transform:uppercase; border:1px solid #cfdcff; background:var(--soft2); color:#1f4fd6; border-radius:999px; padding:1px 7px; margin:0 2px 2px 0; }
+  .pill.g{ border-color:#bfe8d4; background:var(--greenbg); color:var(--green); }
+  .pill.a{ border-color:#f3ddb0; background:var(--amberbg); color:var(--amber); }
+  .pill.r{ border-color:#f6c9c4; background:var(--redbg); color:var(--red); }
+  .state{ border:1px solid var(--line); border-radius:8px; padding:6px 8px; font-size:8pt; background:#fff; break-inside:avoid; text-align:center; }
+  .state b{ display:block; font-size:8.6pt; }
+  .state small{ color:var(--muted); font-size:7.2pt; }
+  .state.pending{ border-top:4px solid #e7a400; } .state.confirmed{ border-top:4px solid var(--blue); }
+  .state.completed{ border-top:4px solid #0b9a6a; } .state.dead{ border-top:4px solid #9aa4b8; }
+  .qa{ border:1px solid var(--line); border-radius:9px; padding:9px 12px; margin:7px 0; break-inside:avoid; }
+  .qa .q{ font-weight:700; color:var(--navy); font-size:9.3pt; margin:0 0 3px; }
+  .qa .q span{ color:var(--blue); margin-right:5px; }
+  .qa .a{ margin:0; font-size:8.8pt; color:#2d3748; }
+  .qa .a em{ color:var(--muted); font-style:normal; font-size:7.8pt; }
+  .small{ font-size:8pt; color:var(--muted); }
+  ul.tight{ margin:4px 0 10px; padding-left:16px; }
+  ul.tight li{ margin:2px 0; }
+  ol.tight{ margin:4px 0 10px; padding-left:18px; }
+  ol.tight li{ margin:2px 0; }
+  .break{ break-before:page; }
+  .avoid{ break-inside:avoid; }
+  .footer-note{ margin-top:18px; padding-top:8px; border-top:1px solid var(--line); font-size:7.8pt; color:var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER ============================== -->
+<section class="cover">
+  <div class="cover-top">
+    <div class="brand">
+      <div class="brand-mark">RL</div>
+      <div>
+        <div class="brand-name">RideLocal</div>
+        <div class="brand-sub">GoRide Project</div>
+      </div>
+    </div>
+    <div class="cover-kicker">Project Report &amp; Architecture Dossier</div>
+    <h1 class="cover-title">How RideLocal<br />was designed, built<br /><span>and polished.</span></h1>
+    <p class="cover-lead">A complete walkthrough of the GoRide marketplace: the technology choices and the alternatives rejected, the code skeleton, the database and security model, how every feature connects, the phase-by-phase build history, the final polish pass, and a question bank for the closing review.</p>
+  </div>
+  <div class="cover-body">
+    <dl class="cover-meta">
+      <div><dt>Product</dt><dd>RideLocal (GoRide)</dd></div>
+      <div><dt>Category</dt><dd>Multi-vendor rental marketplace</dd></div>
+      <div><dt>Stack</dt><dd>React 19 · TypeScript · Vite 8 · Supabase</dd></div>
+      <div><dt>Report date</dt><dd>25 December 2026</dd></div>
+    </dl>
+    <div class="grid3" style="margin-top:14px">
+      <div class="card"><span class="k">Frontend</span><h4>164 source files</h4><p>~26,900 lines of TS/TSX across app, features, pages and UI primitives.</p></div>
+      <div class="card"><span class="k">Backend</span><h4>11 SQL migrations</h4><p>15 tables · 14 enums · 50 functions · 61 RLS policy statements · 3 storage buckets.</p></div>
+      <div class="card"><span class="k">Quality gates</span><h4>tsc · oxlint · node:test</h4><p>Strict typecheck clean, oxlint 0 errors, 18/18 unit tests, production build OK.</p></div>
+    </div>
+    <div class="cover-note">
+      <b>How to use this document:</b> Section 13 is a ready question bank with short, defensible answers — rehearse it before the review. Every technical fact in this report was extracted directly from the repository (code, SQL migrations, tests, config) on 25 December 2026.
+    </div>
+  </div>
+  <div class="cover-foot">
+    <span>RideLocal · Discover your destination. Ride your way.</span>
+    <span>Confidential — project documentation</span>
+  </div>
+</section>
+
+<!-- ============================== TOC ============================== -->
+<section class="toc">
+  <h1>Contents</h1>
+  <p>Fourteen sections: product, stack, skeleton, architecture, database, logic, routes, features, history, polish, testing, limits, Q&amp;A, reference.</p>
+  <ol class="toc-list">
+    <li><b>1</b><span style="margin:0"><a href="#s1">Project overview</a><span>What RideLocal is, who uses it, what it does and deliberately does not do.</span></span></li>
+    <li><b>2</b><span style="margin:0"><a href="#s2">Technology stack &amp; decisions</a><span>Each tool, why it was chosen, what was rejected and why.</span></span></li>
+    <li><b>3</b><span style="margin:0"><a href="#s3">Repository skeleton</a><span>Annotated folder tree and the rules each layer follows.</span></span></li>
+    <li><b>4</b><span style="margin:0"><a href="#s4">System architecture</a><span>Request lifecycle, state flow, auth-to-route chain, feature connections.</span></span></li>
+    <li><b>5</b><span style="margin:0"><a href="#s5">Database design</a><span>Tables, enums, functions, triggers, buckets and the RLS security model.</span></span></li>
+    <li><b>6</b><span style="margin:0"><a href="#s6">Core business logic</a><span>Booking state machine, pricing snapshots, overlap rules, reviews, notifications.</span></span></li>
+    <li><b>7</b><span style="margin:0"><a href="#s7">Routes &amp; access control</a><span>Every route, every guard, role landing logic.</span></span></li>
+    <li><b>8</b><span style="margin:0"><a href="#s8">Feature breakdown</a><span>Nine feature modules: files, flow, decisions.</span></span></li>
+    <li><b>9</b><span style="margin:0"><a href="#s9">Build history — phase by phase</a><span>Phases 2–12: what, why, alternatives.</span></span></li>
+    <li><b>10</b><span style="margin:0"><a href="#s10">The final polish pass</a><span>25 Dec 2026: comment removal, copy rewrite, dead data removal, verification.</span></span></li>
+    <li><b>11</b><span style="margin:0"><a href="#s11">Testing &amp; verification</a><span>What the 18 tests prove and what they cannot prove.</span></span></li>
+    <li><b>12</b><span style="margin:0"><a href="#s12">Known limitations &amp; honest status</a><span>What is intentionally not live yet.</span></span></li>
+    <li><b>13</b><span style="margin:0"><a href="#s13">Review question bank</a><span>25 likely questions with concise answers.</span></span></li>
+    <li><b>14</b><span style="margin:0"><a href="#s14">Quick reference</a><span>Commands, glossary, file finder.</span></span></li>
+  </ol>
+  <div class="toc-box">
+    <b>Reading order for a 5-minute recap:</b> Section 1 (what it is) → Section 4 (how it connects) → Section 6 (the core rules) → Section 9 (build story) → Section 10 (what changed last) → Section 13 (answers).
+  </div>
+</section>
+
+<!-- ============================== 1. OVERVIEW ============================== -->
+<h2 class="section" id="s1"><span class="num">1</span>Project overview</h2>
+<p class="section-sub">What RideLocal is, who uses it, and where the product draws its honesty lines.</p>
+
+<p><strong>RideLocal</strong> (internal project name <strong>GoRide</strong>) is a multi-vendor marketplace that connects travelers with independent local bike and scooter rental shops in Bangladesh (currency: ৳ BDT). RideLocal does <em>not</em> own a rental fleet. Local shops publish their vehicles; travelers browse, compare daily prices and dates, and send a booking request; the shop confirms availability and final pricing directly. RideLocal's business model is a recorded platform commission on each booking, not collecting money online.</p>
+
+<div class="grid3">
+  <div class="card"><span class="k">Actor 1</span><h4>Customer / Rider</h4><p>Creates an account, searches published rides, sends booking requests, tracks status, leaves a review after a completed rental, manages profile and notifications.</p></div>
+  <div class="card"><span class="k">Actor 2</span><h4>Shop owner / Rental shop</h4><p>Applies with business details, waits for admin approval, lists vehicles for moderation, answers booking requests, sets advance percentage policy, reads reviews and finance.</p></div>
+  <div class="card"><span class="k">Actor 3</span><h4>Platform admin</h4><p>Approves or rejects shops, moderates vehicle listings, reads all bookings and finances, moderates reviews and reports, inspects users, tunes platform commission.</p></div>
+</div>
+
+<h3>What the product does today</h3>
+<ul class="tight">
+  <li><strong>Public marketplace</strong> — homepage with photo hero and search, vehicle catalog with filters (category, transmission, city, search, sort), vehicle detail page, shop directory and shop pages, how-it-works, about and contact pages.</li>
+  <li><strong>Account lifecycle</strong> — email/password registration for riders and partners, email confirmation, login, password reset, role-based landing and guarded dashboards.</li>
+  <li><strong>Shop onboarding</strong> — partner registration collects shop details; admin reviews the application; approval unlocks the shop workspace and promotes the owner role.</li>
+  <li><strong>Inventory moderation</strong> — approved shops create draft/under-review listings with photos; admins publish or reject; only published vehicles appear in the public catalog.</li>
+  <li><strong>Booking workflow</strong> — request creation with policy snapshots (advance %, commission %, totals), overlap-checked confirmation, rejection, cancellation and completion; booking history keeps shop/vehicle snapshots.</li>
+  <li><strong>Finance model</strong> — shop-set advance percentage, platform commission, payment/refund/payout ledgers that are read-only in the app; online payment providers are prepared as adapters but intentionally not activated.</li>
+  <li><strong>Reviews &amp; moderation</strong> — one review per completed rental, snapshotted author/vehicle, reports, admin hide/restore (never delete) with a moderation event log and live rating summary.</li>
+  <li><strong>Notifications</strong> — DB-triggered in-app notifications for booking/shop/vehicle/review events with per-user preferences, idempotent via a dedupe key; email delivery is stubbed as an adapter and not live.</li>
+</ul>
+
+<h3>What it deliberately does not do (honesty boundaries)</h3>
+<div class="callout warn"><b class="tag">Product truth — state this confidently in the review</b>
+RideLocal is a <b>request-and-confirm</b> marketplace, not a payment processor. No money is collected through the site; the advance and remaining balance are recorded so both sides share the same breakdown, and payment is arranged directly with the shop. Email delivery is not live yet. Admin bookings are read-only. These are explicit product decisions visible in the UI copy, not hidden gaps.</div>
+
+<!-- ============================== 2. STACK ============================== -->
+<h2 class="section" id="s2"><span class="num">2</span>Technology stack &amp; decisions</h2>
+<p class="section-sub">Every choice, the reason behind it, the realistic alternative, and the trade-off accepted.</p>
+
+<table>
+  <thead><tr><th style="width:17%">Layer / tool</th><th style="width:33%">Why this was chosen</th><th style="width:25%">Alternatives considered</th><th style="width:25%">Trade-off accepted</th></tr></thead>
+  <tbody>
+    <tr><td><b>React 19 + TypeScript 7 + Vite 8</b></td><td>Component model for a highly interactive dashboard-heavy app; strict TypeScript (<code>strict</code>, <code>verbatimModuleSyntax</code>, <code>erasableSyntaxOnly</code>) catches drift between SQL rows, mappers and UI; Vite gives instant HMR and a small config.</td><td>Next.js (SSR/SEO), Create React App, plain JS.</td><td>Single-page app means weaker SEO for catalog pages; accepted because the app is authenticated-first and can add prerendering later. No server runtime needed.</td></tr>
+    <tr><td><b>Supabase (Auth + Postgres + Storage + PostgREST)</b></td><td>One managed platform provides relational Postgres, authentication, file storage and an auto-generated API. Business rules live in SQL (functions, triggers, RLS), so there is no separate server to build or host.</td><td>Custom Node/Express + Prisma + JWT; Firebase; Appwrite.</td><td>Logic is split between TypeScript and PL/pgSQL; schema changes are applied manually through the Supabase SQL editor. Trade-off accepted in exchange for a real security boundary with far less infrastructure code.</td></tr>
+    <tr><td><b>Row Level Security as the security boundary</b></td><td>Every table is protected in the database; a user cannot read or write rows their role does not own even if they bypass the UI and call the API directly with the browser's public key.</td><td>API-server-side authorization only; JWT custom claims.</td><td>Policies and <code>SECURITY DEFINER</code> SQL functions are harder to debug than server middleware; mitigated by an audit phase (Phase 11) and unit tests mirroring the SQL.</td></tr>
+    <tr><td><b>Tailwind CSS v4 (CSS-first <code>@theme</code>)</b></td><td>Design tokens (colors, shadows, radius) live in <code>src/index.css</code> and every page composes utility classes consistently; small custom primitives built with <code>cva</code> + <code>clsx</code> + <code>tailwind-merge</code> (button, badge, card, dialog, select, toast, skeleton).</td><td>CSS Modules, MUI, Chakra, styled-components.</td><td>A bespoke design system takes more discipline than a component kit; gained full control of the travel-brand look and no heavy dependency.</td></tr>
+    <tr><td><b>React Router v7 (data router, lazy pages)</b></td><td>Role guards compose naturally as layout routes; every page is <code>lazy()</code>-loaded so visitors download only the area they open; error element catches render failures.</td><td>Next.js file routing, TanStack Router, hash routing.</td><td>Route table is explicit and verbose; accepted for clarity and predictable code splitting.</td></tr>
+    <tr><td><b>TanStack Query v5</b></td><td>Server state (vehicles, bookings, finance rows, reviews, notifications) is cached, deduplicated and invalidated by key, e.g. <code>['public-vehicles']</code> is shared by the catalog, homepage and invalidated on every listing change.</td><td>Redux Toolkit Query, SWR, manual <code>useEffect</code> fetching.</td><td>One more concept to learn; avoids stale-UI and duplicate-request bugs that handmade fetching creates.</td></tr>
+    <tr><td><b>React Hook Form + Zod v4</b></td><td>Uncontrolled form performance for long forms (partner application, vehicle form); Zod schemas validate on the client before calling the API and are reusable as typed value models.</td><td>Formik + Yup, manual state.</td><td>Server-side constraints still repeat the rules in SQL; accepted as defence in depth (client validation is UX, SQL is truth).</td></tr>
+    <tr><td><b>Supabase Storage (3 public buckets)</b></td><td>Avatars, shop logos/covers and vehicle photos are public-read images served with cache-friendly URLs; writes are restricted by storage RLS that checks the object path belongs to the caller's shop/user.</td><td>Private buckets with signed URLs; external CDN.</td><td>Public-read means anyone with the URL can view an image (fine for listings); file size and MIME types are constrained on the bucket.</td></tr>
+    <tr><td><b>oxlint + <code>node --test</code></b></td><td>Near-instant Rust lint with zero config, and Node's built-in test runner needs no extra dependencies for pure-function tests.</td><td>ESLint, Jest, Vitest.</td><td>No component/DOM tests out of the box; tests focus on the pure business logic that mirrors SQL.</td></tr>
+    <tr><td><b>lucide-react + local photography</b></td><td>Consistent 1.5px icon set; all imagery is bundled locally (JPG + small responsive variants) rather than hot-linked, so the site works offline from third parties.</td><td>Font Awesome, remote image CDN.</td><td>Images add to the repository size; accepted for deterministic loading and licensing control.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout info"><b class="tag">The single most important architectural decision</b>
+Put the truth in Postgres and treat the React app as a presentation layer. The browser only holds the <b>publishable</b> Supabase key (secret/service keys are explicitly rejected at config load). Route guards are UX only — the real permission check is RLS plus <code>SECURITY DEFINER</code> functions that re-verify the caller's role on every call.</div>
+
+<!-- ============================== 3. SKELETON ============================== -->
+<h2 class="section" id="s3"><span class="num">3</span>Repository skeleton</h2>
+<p class="section-sub">Annotated tree of the real project (comments removed from source, structure unchanged).</p>
+
+<pre class="tree">GoRide/
+├─ index.html                     Vite entry document (title, meta, font, root div)
+├─ vite.config.ts                 React + Tailwind v4 plugins, "@" alias to src/
+├─ tsconfig*.json                 strict TS project refs (app + node)
+├─ package.json                   scripts: dev, build, lint, test, preview
+├─ .env.example                   VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY
+├─ README.md                      product overview, routes, structure, commands
+├─ docs/                          this report (HTML + PDF)
+├─ tests/
+│  ├─ phase11.test.ts             18 tests: dates, overlap, flow rules, money, summaries, ratings
+│  └─ ts-resolve.mjs              loader so node:test can import .ts helpers directly
+├─ supabase/
+│  ├─ README.md                   backend setup: project, env, migrations, admin, security checks
+│  ├─ setup_all.sql               concatenated bootstrap for a fresh project
+│  └─ migrations/                 11 ordered SQL files (Phase 2 → Phase 11)
+└─ src/
+   ├─ main.tsx                    mounts &lt;App /&gt; with providers and RouterProvider
+   ├─ index.css                   Tailwind v4 @theme tokens + base styles + animations
+   ├─ vite-env.d.ts               Vite client types directive
+   ├─ app/
+   │  ├─ providers/AppProviders.tsx   QueryClient + Toast + Auth providers nesting
+   │  ├─ providers/queryClient.ts     staleTime 60s, no focus refetch, retry 1
+   │  └─ router/
+   │     ├─ index.tsx                 lazy route table, layout + guard composition
+   │     └─ guards.tsx                GuestOnly, CustomerArea, ShopArea, ApprovedShopGate,
+   │                                  ShopStatusGate, AdminArea
+   ├─ components/
+   │  ├─ ui/                      button, badge, card, dialog, confirm-dialog, input, label,
+   │  │                           select, select-menu, skeleton, toast (shadcn-style, cva)
+   │  ├─ common/                  Logo, PageHeading, PageLoader, StatTile, EmptyStateCard,
+   │  │                           Reveal, RouteErrorPage, InfoNote
+   │  └─ layout/                  PublicLayout (header/footer), DashboardLayout (sidebar per
+   │                              workspace), SiteHeader (auth menu, notification bell), SiteFooter
+   ├─ features/                   domain modules — UI + logic + data access per domain
+   │  ├─ admin/                   adminService.ts (cross-domain queries), types
+   │  ├─ auth/                    AuthProvider/context, schemas, services: authService,
+   │  │                           profileService, shopService, postAuthService, avatarStorage,
+   │  │                           shopStorage; AuthShell/AuthField/PasswordField/FormAlert/uploaders
+   │  ├─ bookings/                bookingService (RPC wrappers), bookingMath (dates, overlap,
+   │  │                           permissions, price estimate), components + dialogs
+   │  ├─ finance/                 money.ts (paisa rounding, breakdown), summary.ts (shop/platform
+   │  │                           aggregates), paymentLabels, paymentProviders adapter, services
+   │  ├─ home/                    HeroContent, CategorySection, HowItWorks, WhyRideLocal,
+   │  │                           PopularRides (live published vehicles)
+   │  ├─ notifications/           useNotifications hooks, NotificationBell/Item/Preferences,
+   │  │                           notificationService, labels, emailProviders adapter
+   │  ├─ reviews/                 reviewService (RPC wrappers), hooks, components: StarRating,
+   │  │                           ReviewForm/Card/ReportDialog, RatingSummaryCard,
+   │  │                           ShopReviewsSection, BookingReviewPanel
+   │  └─ vehicles/                vehicleService, vehicleStorageService, SearchForm, VehicleCard,
+   │                              CategoryCard, DatePickerField, uploader, status badge, labels
+   ├─ pages/
+   │  ├─ public/                  Home, Vehicles, VehicleDetail, Shops, Shop, About, Contact,
+   │  │                           HowItWorks, Login, Register, CustomerRegister, PartnerRegister,
+   │  │                           ForgotPassword, ResetPassword, NotFound
+   │  ├─ customer/                Overview, Bookings, BookingDetail, Profile, Settings
+   │  ├─ shop/                    Overview, Application, Vehicles, VehicleForm, Bookings,
+   │  │                           BookingDetail, Finance, Reviews, Profile
+   │  ├─ admin/                   Overview, Shops, ShopDetail, Vehicles, Bookings, Finance,
+   │  │                           Reviews, Users, UserDetail, Settings
+   │  └─ shared/                  NotificationsPage (used by all three workspaces)
+   ├─ lib/
+   │  ├─ supabase/config.ts       reads env, validates publishable vs secret key
+   │  ├─ supabase/client.ts       singleton client, requireSupabase(), not-configured error
+   │  ├─ constants.ts             brand, nav links, footer link groups
+   │  └─ utils.ts                 cn() class merge helper
+   ├─ types/index.ts              shared cross-domain types
+   ├─ utils/date.ts               date formatting helpers
+   └─ assets/images/              13 optimized JPGs + -sm variants (hero, categories, auth)</pre>
+<div class="tree-note">Sizes: 164 TS/TSX files (~26,900 lines), 11 migrations (~5,660 SQL lines), 18 unit tests.</div>
+
+<h3>Layering rules the codebase follows</h3>
+<table>
+  <thead><tr><th style="width:18%">Layer</th><th style="width:44%">Responsibility</th><th style="width:38%">Rule / connection</th></tr></thead>
+  <tbody>
+    <tr><td><b>pages/*</b></td><td>Route-level screens. Compose feature components, call hooks/services, handle loading/error/empty states and local UI state.</td><td>Never define raw Supabase queries; go through a feature service so table names stay in one place.</td></tr>
+    <tr><td><b>features/&lt;domain&gt;/components</b></td><td>Reusable domain UI (VehicleCard, BookingRequestCard, PaymentStatusBadge, StarRating…).</td><td>Receive typed domain objects, emit callbacks; no direct data fetching except dedicated hooks.</td></tr>
+    <tr><td><b>features/&lt;domain&gt;/hooks</b></td><td>Query/mutation hooks (reviews, notifications) that wrap services with TanStack Query keys.</td><td>Own cache keys and invalidation.</td></tr>
+    <tr><td><b>features/&lt;domain&gt;/services</b></td><td>Typed data access: <code>.from()</code> selects, <code>.rpc()</code> calls, storage uploads. Each returns mapped domain types.</td><td>All SQL function names appear here (grep-able contract with the database).</td></tr>
+    <tr><td><b>features/&lt;domain&gt;/lib</b></td><td>Pure logic and formatting: <code>money.ts</code>, <code>bookingMath.ts</code>, <code>summary.ts</code>, labels, error translators, mappers.</td><td>No React, no network — directly unit-testable (and tested).</td></tr>
+    <tr><td><b>features/&lt;domain&gt;/schemas</b></td><td>Zod schemas + inferred <code>*Values</code> types for forms.</td><td>Shared by RHF resolver and typed submit handlers.</td></tr>
+    <tr><td><b>components/ui</b></td><td>Generic primitives (Button with <code>loading</code>, Dialog, SelectMenu, Toast, Skeleton…).</td><td>No domain knowledge; only tokens from <code>index.css</code>.</td></tr>
+    <tr><td><b>app/router</b></td><td>Route table + guards that read auth context and redirect by role/shop status.</td><td>Guards are UX; database enforces the same rules.</td></tr>
+  </tbody>
+</table>
+
+<!-- ============================== 4. ARCHITECTURE ============================== -->
+<h2 class="section" id="s4"><span class="num">4</span>System architecture</h2>
+<p class="section-sub">How a click travels from a React page to Postgres and back — and how the modules connect to each other.</p>
+
+<h3>4.1 Big picture</h3>
+<div class="flow">
+  <div class="flow-row">
+    <div class="flow-box"><b>Browser — React SPA</b><small>Vite bundle · Tailwind tokens · lazy routes · RHF/Zod forms · TanStack Query cache · Toast feedback</small></div>
+    <div class="flow-box dark"><b>Typed service layer</b><small>features/*/services/*.ts · requireSupabase() · .from() selects · .rpc() calls · storage uploads · mappers row → domain</small></div>
+    <div class="flow-box dark"><b>@supabase/supabase-js</b><small>Publishable key + user JWT attached to every request · PostgREST / RPC / Storage endpoints</small></div>
+    <div class="flow-box db"><b>Supabase Postgres</b><small>15 tables · enums · 50 functions (RPC + triggers + helpers) · 61 RLS policy statements · 3 storage buckets</small></div>
+  </div>
+  <div class="arrow-down">↓ return &nbsp;·&nbsp; rows → mapper → typed domain object → component render / cache update</div>
+  <div class="flow-row">
+    <div class="flow-box"><b>Auth side-channel</b><small>AuthProvider subscribes to supabase.auth.onAuthStateChange, loads profile + shop memberships, exposes role/shops; guards consume context.</small></div>
+    <div class="flow-box"><b>Storage side-channel</b><small>Upload to avatars / shop-images / vehicle-images under <code>&lt;owner-id&gt;/…</code>; path ownership verified by DB functions before insert.</small></div>
+    <div class="flow-box"><b>Reactive side-channel</b><small>DB triggers insert notifications for recipients on domain events; bell + notifications page read them via TanStack Query.</small></div>
+    <div class="flow-box"><b>No server of our own</b><small>Everything sensitive runs inside Postgres (RLS, triggers, RPCs). Nothing to host beyond static files + Supabase.</small></div>
+  </div>
+</div>
+
+<h3>4.2 Lifecycle of one request (example: customer confirms nothing, shop confirms a booking)</h3>
+<ol class="tight">
+  <li><b>UI event</b> — shop owner clicks “Accept” in <code>ShopBookingDetailPage</code> / <code>ShopBookingsPage</code>; a confirm dialog explains that availability is checked at that moment.</li>
+  <li><b>Service call</b> — <code>bookingService.confirmBooking(id)</code> calls <code>supabase.rpc('confirm_booking', …)</code> with the user's JWT.</li>
+  <li><b>Database function</b> — <code>confirm_booking</code> (SECURITY DEFINER, pinned <code>search_path</code>) verifies the caller manages the booking's shop, the booking is still pending and its pickup date has not passed, then calls <code>booking_window_overlaps()</code> to check confirmed/completed bookings for the same vehicle. If free, it updates status to <code>confirmed</code>; otherwise raises a friendly error.</li>
+  <li><b>Triggers fire</b> — <code>bookings_enforce_write_rules</code> blocks forbidden column edits; <code>bookings_notify_events</code> → <code>handle_booking_notifications()</code> inserts an in-app notification for the customer via <code>create_notification</code> (idempotent on <code>dedupe_key</code>).</li>
+  <li><b>Cache refresh</b> — the mutation's <code>onSuccess</code> invalidates booking queries; dialogs close; badges update; the customer's bell shows the new notification on next fetch.</li>
+  <li><b>Error path</b> — SQL exceptions carry ergonomic messages/SQLSTATEs; <code>bookingErrors.ts</code> / <code>reviewErrors.ts</code> translate them into plain product language shown in a <code>FormAlert</code>.</li>
+</ol>
+
+<h3>4.3 Frontend state &amp; data flow</h3>
+<div class="grid2">
+  <div class="card"><span class="k">Server state</span><h4>TanStack Query</h4><p>Catalog key <code>['public-vehicles']</code>, shop-scoped keys, notification keys, review keys. Mutations invalidate the keys they affect (e.g. submitting/approving a listing invalidates public vehicles; saving an advance policy refetches shop + admin finance).</p></div>
+  <div class="card"><span class="k">Session state</span><h4>AuthProvider context</h4><p>Holds <code>session</code>, <code>profile</code>, <code>shops</code> (memberships with verification status), <code>isInitializing</code>, <code>isSyncing</code>, <code>error</code>, <code>refresh()</code>, <code>signOut()</code>. Loaded once, shared by header, guards and pages.</p></div>
+  <div class="card"><span class="k">Form state</span><h4>React Hook Form + Zod</h4><p>Each form declares a schema (<code>authSchemas</code>, <code>shopSchemas</code>, <code>vehicleSchemas</code>, <code>bookingSchemas</code>, <code>reviewSchemas</code>); errors render on fields; submit goes to a service and failures render in <code>FormAlert</code>.</p></div>
+  <div class="card"><span class="k">UI state</span><h4>Local + Toast</h4><p>Dialogs, filters, tabs are local state or URL search params (catalog filters live in the query string so links are shareable); success/failure toasts come from <code>ToastProvider</code>.</p></div>
+</div>
+
+<h3>4.4 Auth → routing connection chain</h3>
+<div class="flow">
+  <div class="flow-row">
+    <div class="flow-box"><b>1 · Session</b><small>Supabase Auth restores session; <code>onAuthStateChange</code> updates context.</small></div>
+    <span class="arrow-inline">→</span>
+    <div class="flow-box"><b>2 · Profile</b><small><code>profileService</code> fetches <code>profiles</code> row (role: customer / shop_owner / admin).</small></div>
+    <span class="arrow-inline">→</span>
+    <div class="flow-box"><b>3 · Shops</b><small><code>shopService</code> fetches <code>shop_members</code> + shops (verification status).</small></div>
+    <span class="arrow-inline">→</span>
+    <div class="flow-box"><b>4 · Landing</b><small><code>resolvePostAuthPath(profile, shops)</code>: admin → /admin, approved shop → /shop/dashboard, pending applicant → /shop/application, customer → /dashboard.</small></div>
+  </div>
+  <div class="arrow-down">↓</div>
+  <div class="flow-row">
+    <div class="flow-box"><b>Guard</b><small>GuestOnly · CustomerArea · ShopArea · ApprovedShopGate · ShopStatusGate · AdminArea wrap route trees and redirect when the context does not match.</small></div>
+    <span class="arrow-inline">→</span>
+    <div class="flow-box"><b>Layout</b><small>PublicLayout (header/footer) or DashboardLayout workspace="customer | shop | admin" (sidebar navigation).</small></div>
+    <span class="arrow-inline">→</span>
+    <div class="flow-box"><b>Page</b><small>Lazy-loaded screen renders with context + queries.</small></div>
+  </div>
+</div>
+<p class="small">Post-auth navigation mirrors the database: after email confirmation or password reset the app loads the profile and shop memberships to decide the landing route, and a partner application is created for a pending partner account if it does not exist yet.</p>
+
+<h3>4.5 How the feature modules connect to each other</h3>
+<table>
+  <thead><tr><th style="width:20%">Module</th><th style="width:42%">Depends on (imports / queries)</th><th style="width:38%">Used by</th></tr></thead>
+  <tbody>
+    <tr><td><b>auth</b></td><td>supabase client, storage services, roleRouting, authErrors</td><td>every guard, SiteHeader, layouts, profile/settings pages, partner registration, post-auth service</td></tr>
+    <tr><td><b>vehicles</b></td><td>supabase, storage (vehicle-images), mappers, labels</td><td>Home (<code>SearchForm</code>, <code>PopularRides</code> → <code>fetchPublicVehicles</code>, <code>VehicleCard</code>), catalog, vehicle detail, shop vehicle pages, admin vehicles, bookings (thumbnails + snapshots)</td></tr>
+    <tr><td><b>bookings</b></td><td>supabase RPCs, <code>bookingMath</code>, <b>finance</b> (<code>BookingPriceBreakdown</code>, <code>computeBookingFinancials</code>, <code>paymentLabels</code>), vehicles images</td><td>customer bookings + detail, shop bookings + detail, admin bookings (+ <code>AdminBookingDetailDialog</code> shared with admin user detail), <b>reviews</b> (completed booking gate)</td></tr>
+    <tr><td><b>finance</b></td><td>pure math (<code>money.ts</code>, <code>summary.ts</code>), <code>financeService</code> RPC wrappers, <code>paymentProviders</code> adapter</td><td>vehicle detail + booking card (breakdown), customer/shop booking detail, shop finance (advance editor + preview), admin finance, tests</td></tr>
+    <tr><td><b>reviews</b></td><td>supabase RPCs, <code>reviewErrors</code>, <code>reviewLabels</code>, <code>mappers</code> (<code>toRatingSummary</code>)</td><td>customer booking detail (<code>BookingReviewPanel</code>), public shop page (<code>ShopReviewsSection</code>, <code>RatingSummaryCard</code>), shop reviews page, admin reviews page, tests</td></tr>
+    <tr><td><b>notifications</b></td><td>supabase queries + rpc, <code>useNotifications</code> hooks, <code>emailProviders</code> stub</td><td>SiteHeader bell (all roles), shared <code>NotificationsPage</code> in all three workspaces, preferences card in settings</td></tr>
+    <tr><td><b>admin</b></td><td>adminService (profiles/shops/vehicles/bookings/finance overview queries), bookings dialog, finance summaries</td><td>all <code>/admin/*</code> pages</td></tr>
+    <tr><td><b>home</b></td><td>vehicles (<code>SearchForm</code>, <code>fetchPublicVehicles</code>, <code>VehicleCard</code>), static content components, <code>Reveal</code></td><td><code>HomePage</code> only</td></tr>
+  </tbody>
+</table>
+
+<!-- ============================== 5. DATABASE ============================== -->
+<h2 class="section" id="s5"><span class="num">5</span>Database design</h2>
+<p class="section-sub">15 tables, 14 enums, 50 SQL functions, 61 policy statements, 3 storage buckets — one migration per phase.</p>
+
+<h3>5.1 Tables by domain</h3>
+<table>
+  <thead><tr><th style="width:16%">Table</th><th style="width:12%">Phase</th><th style="width:72%">Purpose &amp; key columns</th></tr></thead>
+  <tbody>
+    <tr><td><b>profiles</b></td><td>2</td><td>One row per auth user (auto-created by trigger <code>handle_new_user</code>): <code>full_name</code>, <code>email</code>, <code>phone</code>, <code>avatar_url</code>, <code>role</code> (<code>app_role</code>). Trigger <code>enforce_profile_write_rules</code> stops users promoting themselves: role is changed only by trusted functions.</td></tr>
+    <tr><td><b>shops</b></td><td>2 (+3, +8)</td><td>Business entity + approval state: <code>name</code>, <code>slug</code>, <code>owner_id</code>, contact fields, <code>address/city/region</code>, <code>logo_url</code>, <code>cover_image_url</code>, <code>verification_status</code> (pending / approved / rejected / suspended), <code>rejection_reason</code>, <code>reviewed_by/at</code>, and Phase 8 policy columns <code>advance_percentage</code>, <code>commission_percentage</code> (nullable = use platform default).</td></tr>
+    <tr><td><b>shop_members</b></td><td>2</td><td>Join table users ↔ shops with <code>member_role</code> (owner / manager / staff). Helper functions <code>is_shop_member</code>, <code>is_shop_owner</code>, <code>manages_shop</code> drive RLS. <code>sync_shop_owner_role</code> promotes/demotes the profile role from approval state.</td></tr>
+    <tr><td><b>vehicles</b></td><td>4</td><td>Listings: <code>shop_id</code>, name/brand/model/category (scooter, motorcycle, premium_motorcycle), <code>transmission</code>, engine cc, year, color, registration, <code>daily_price</code>, <code>security_deposit</code>, <code>images</code> array, <code>status</code> (draft / under_review / published / rejected / unpublished), <code>rejection_reason</code>, reviewer fields.</td></tr>
+    <tr><td><b>bookings</b></td><td>5 (+8)</td><td>Core transaction with history snapshots: <code>booking_reference</code>, <code>customer_id</code>, <code>shop_id</code>, <code>vehicle_id</code>, dates + times, contact fields, <code>rental_duration</code>, <code>estimated_rental_price</code> / <code>estimated_deposit</code>, <code>booking_status</code>, response/rejection/cancellation notes, <b>snapshotted</b> vehicle &amp; shop display fields. Phase 8 added: <code>rental_subtotal</code>, <code>additional_charges</code>, <code>discount_amount</code>, <code>total_amount</code>, <code>advance_percentage</code>, <code>advance_amount</code>, <code>remaining_balance</code>, <code>commission_percentage</code>, <code>commission_amount</code>, <code>shop_earnings</code>, <code>payment_status</code>.</td></tr>
+    <tr><td><b>platform_settings</b></td><td>8</td><td>Singleton row (enforced by <code>check(id)</code>): <code>platform_name</code>, <code>default_commission_percentage</code> (default 10.00), <code>commission_basis</code> (currently only <code>'booking_total'</code>), <code>updated_by/at</code>.</td></tr>
+    <tr><td><b>payments</b></td><td>8</td><td>Provider-agnostic payment ledger: <code>booking_id</code>, <code>provider</code> (bkash / nagad / bank_transfer / other), <code>method</code>, <code>transaction_reference</code>, <code>idempotency_key</code>, <code>provider_reference</code>, <code>amount</code>, <code>status</code> (8-state enum), <code>failure_reason</code>, <code>metadata</code>, <code>verified_at</code>. Read-only in the app; written only by trusted processes.</td></tr>
+    <tr><td><b>refunds</b></td><td>8</td><td>Refund records tied to a payment: amount, reason, status (requested / processing / completed / failed / cancelled), reference, processed_at.</td></tr>
+    <tr><td><b>payouts</b> + <b>payout_items</b></td><td>8</td><td>Payout batches per shop (<code>amount</code>, <code>status</code>, reference, note) and their per-booking lines (<code>payout_id</code>, <code>booking_id</code>, <code>amount</code>) so totals reconcile with <code>shop_earnings</code>.</td></tr>
+    <tr><td><b>notifications</b></td><td>9</td><td>Per-user in-app feed: <code>kind</code> (<code>notification_kind</code>), <code>title</code>, <code>body</code>, <code>booking_id</code>, <code>entity_type/entity_id</code>, <code>action_url</code>, <code>dedupe_key</code> (partial unique index on <code>(user_id, dedupe_key)</code>), <code>read_at</code>, <code>metadata</code>.</td></tr>
+    <tr><td><b>notification_preferences</b></td><td>9</td><td>Per user: <code>in_app_enabled</code>, <code>email_enabled</code>, and topic toggles (bookings, shop, platform, marketing). <code>notification_in_app_enabled()</code> is consulted by the notification trigger path.</td></tr>
+    <tr><td><b>reviews</b></td><td>10</td><td>One review per booking: <code>booking_id</code> (unique), <code>customer_id</code>, <code>shop_id</code>, <code>vehicle_id</code>, snapshotted <code>vehicle_name</code> / <code>author_name</code>, <code>rating</code>, <code>body</code>, <code>status</code> (published / hidden), moderation fields.</td></tr>
+    <tr><td><b>review_reports</b></td><td>10</td><td>User reports against a review: <code>reason</code>, <code>details</code>, <code>status</code> (open / resolved / dismissed), resolver fields.</td></tr>
+    <tr><td><b>review_moderation_events</b></td><td>10</td><td>Append-only moderation log: <code>review_id</code>, <code>admin_id</code>, <code>action</code>, <code>note</code>, <code>created_at</code>. Reviews are never deleted, so history stays complete.</td></tr>
+  </tbody>
+</table>
+
+<h3>5.2 Enumerated types (state machines in the schema)</h3>
+<div class="grid2">
+  <div class="card"><span class="k">Identity &amp; shops</span><p><code>app_role</code>: customer, shop_owner, admin<br /><code>verification_status</code>: pending, approved, rejected, suspended<br /><code>shop_member_role</code>: owner, manager, staff</p></div>
+  <div class="card"><span class="k">Vehicles &amp; bookings</span><p><code>vehicle_category</code>: scooter, motorcycle, premium_motorcycle<br /><code>vehicle_transmission</code>: automatic, manual<br /><code>vehicle_status</code>: draft, published, unpublished, under_review, rejected<br /><code>booking_status</code>: pending, confirmed, rejected, cancelled, completed</p></div>
+  <div class="card"><span class="k">Money</span><p><code>payment_status</code>: unpaid, pending, advance_due, partially_paid, paid, failed, refunded, partially_refunded<br /><code>payment_provider</code>: bkash, nagad, bank_transfer, other<br /><code>refund_status</code>: requested, processing, completed, failed, cancelled<br /><code>payout_status</code>: pending, processing, paid, failed, cancelled</p></div>
+  <div class="card"><span class="k">Engagement</span><p><code>notification_kind</code>: booking_requested, booking_confirmed, booking_rejected, booking_cancelled, booking_completed<br /><code>review_status</code>: published, hidden<br /><code>review_report_status</code>: open, resolved, dismissed</p></div>
+</div>
+
+<h3>5.3 SQL functions (50) grouped by role</h3>
+<table>
+  <thead><tr><th style="width:19%">Group</th><th style="width:50%">Functions</th><th style="width:31%">What they guarantee</th></tr></thead>
+  <tbody>
+    <tr><td><b>Access helpers</b></td><td><code>is_admin</code>, <code>is_shop_member</code>, <code>is_shop_owner</code>, <code>manages_shop</code>, <code>owns_shop_storage_path</code>, <code>owns_vehicle_storage_path</code></td><td>Single source of truth for RLS and storage path ownership checks.</td></tr>
+    <tr><td><b>Triggers / integrity</b></td><td><code>handle_new_user</code>, <code>set_updated_at</code>, <code>sync_shop_owner_role</code>, <code>enforce_profile_write_rules</code>, <code>enforce_shop_write_rules</code>, <code>enforce_vehicle_write_rules</code>, <code>enforce_booking_write_rules</code>, <code>enforce_booking_payment_status</code>, <code>apply_booking_financials</code></td><td>Role promotion only from approval state; users/owners cannot edit protected columns; pricing snapshot computed server-side on insert.</td></tr>
+    <tr><td><b>Shop lifecycle RPCs</b></td><td><code>create_shop_application</code>, <code>resubmit_shop_application</code>, <code>review_shop_application</code></td><td>Applications always start pending; only admins approve/reject; resubmission can never self-approve.</td></tr>
+    <tr><td><b>Vehicle RPCs</b></td><td><code>submit_vehicle_listing</code>, <code>unpublish_vehicle_listing</code>, <code>review_vehicle_listing</code></td><td>Only approved shops submit; status changes go through moderation.</td></tr>
+    <tr><td><b>Booking RPCs</b></td><td><code>generate_booking_reference</code>, <code>booking_window_overlaps</code>, <code>create_booking_request</code>, <code>confirm_booking</code>, <code>reject_booking</code>, <code>cancel_booking</code>, <code>complete_booking</code></td><td>Server-checked dates, actor permissions, overlap prevention and financial snapshots.</td></tr>
+    <tr><td><b>Finance RPCs</b></td><td><code>set_platform_default_commission</code>, <code>set_shop_commission</code>, <code>set_shop_advance_percentage</code></td><td>Admin-only commission, shop-set advance percentage clamped 0–100, validated inputs.</td></tr>
+    <tr><td><b>Notification functions</b></td><td><code>create_notification</code>, <code>notification_in_app_enabled</code>, <code>handle_booking_notifications</code>, <code>handle_shop_notifications</code>, <code>handle_vehicle_notifications</code>, <code>handle_review_notifications</code>, <code>handle_review_report_notifications</code></td><td>Idempotent in-app notifications fired by data changes; preferences respected.</td></tr>
+    <tr><td><b>Review RPCs &amp; helpers</b></td><td><code>submit_booking_review</code>, <code>update_my_review</code>, <code>report_review</code>, <code>moderate_review</code>, <code>resolve_review_report</code>, <code>shop_rating_summary</code>, <code>review_author_display</code>, <code>get_shop_reviews</code>, <code>get_booking_review</code>, <code>get_admin_reviews</code>, <code>get_review_reports</code>, <code>get_review_moderation_history</code></td><td>Only completed rentals reviewed, one per booking, author display privacy, public ratings from published rows only, admin-only moderation reads.</td></tr>
+  </tbody>
+</table>
+
+<h3>5.4 Triggers &amp; storage buckets</h3>
+<div class="grid2">
+  <div class="card"><span class="k">Trigger pattern</span><h4>updated_at on every table</h4><p><code>*_set_updated_at</code> before-update triggers keep modification timestamps automatic.</p></div>
+  <div class="card"><span class="k">Trigger pattern</span><h4>Write-rule enforcers</h4><p><code>enforce_*_write_rules</code> before insert/update triggers raise errors when a client tries to change status, role, price snapshots or ownership outside an allowed RPC.</p></div>
+  <div class="card"><span class="k">Trigger pattern</span><h4>Server-side financials</h4><p><code>bookings_financials_apply</code> → <code>apply_booking_financials</code> computes totals, advance, commission and earnings on booking creation from the shop's current policy + platform default — the client never supplies money fields.</p></div>
+  <div class="card"><span class="k">Trigger pattern</span><h4>Event notifications</h4><p><code>bookings_notify_events</code>, <code>shops_notify_events</code>, <code>vehicles_notify_events</code> (and review handlers) dispatch notifications on state transitions.</p></div>
+</div>
+<table>
+  <thead><tr><th style="width:18%">Storage bucket</th><th style="width:14%">Visibility</th><th style="width:68%">Path convention &amp; protection</th></tr></thead>
+  <tbody>
+    <tr><td><code>avatars</code></td><td>Public read</td><td>User avatar images; write policies restrict to own folder; bucket limits size + MIME types (images).</td></tr>
+    <tr><td><code>shop-images</code></td><td>Public read</td><td>Shop logo/cover under the shop id; <code>owns_shop_storage_path</code> + membership checks gate writes.</td></tr>
+    <tr><td><code>vehicle-images</code></td><td>Public read</td><td>Vehicle photos under the owning shop's id; <code>owns_vehicle_storage_path</code> gates writes.</td></tr>
+  </tbody>
+</table>
+
+<h3>5.5 The security model in one paragraph</h3>
+<p>Every table has RLS enabled. Anonymous visitors can read only published vehicles, approved shops and published reviews (via dedicated views/RPCs). Authenticated users can read/update only their own profile, bookings and notifications; shop members can act only inside shops they belong to (<code>manages_shop</code>); admins pass <code>is_admin()</code>. Cross-row operations (approval, role promotion, booking confirmation, moderation, commission settings) are <code>SECURITY DEFINER</code> functions with <code>set search_path = public, pg_temp</code> that re-check the caller, so a crafted API request from a modified client still fails. The browser only ever receives the publishable key; <code>config.ts</code> actively refuses a secret/service key.</p>
+
+<!-- ============================== 6. BUSINESS LOGIC ============================== -->
+<h2 class="section" id="s6"><span class="num">6</span>Core business logic</h2>
+<p class="section-sub">The rules that make RideLocal a real marketplace — mirrored in TypeScript, enforced in Postgres, and covered by tests.</p>
+
+<h3>6.1 Booking lifecycle (state machine)</h3>
+<div class="flow">
+  <div class="flow-row">
+    <div class="state pending"><b>pending</b><small>Request sent by customer<br />shop: accept / reject<br />customer: cancel</small></div>
+    <span class="arrow-inline">→</span>
+    <div class="state confirmed"><b>confirmed</b><small>Availability checked at confirm time<br />customer: cancel before pickup<br />shop: complete on/after pickup</small></div>
+    <span class="arrow-inline">→</span>
+    <div class="state completed"><b>completed</b><small>Rental finished<br />unlocks review (one per booking)</small></div>
+  </div>
+  <div class="arrow-down">↓ side exits (terminal)</div>
+  <div class="flow-row">
+    <div class="state dead"><b>rejected</b><small>Shop declined with reason</small></div>
+    <div class="state dead"><b>cancelled</b><small>Customer cancelled pending/confirmed before pickup (reason stored)</small></div>
+  </div>
+</div>
+<table>
+  <thead><tr><th style="width:22%">Transition</th><th style="width:24%">Allowed actor</th><th style="width:54%">Guard rule (TS mirror + SQL)</th></tr></thead>
+  <tbody>
+    <tr><td>create → <b>pending</b></td><td>Signed-in customer</td><td><code>create_booking_request</code>: valid date range (return after pickup), full name, vehicle is published; prices/dates snapshot into the booking; reference generated (e.g. <code>RL-247C4420</code>).</td></tr>
+    <tr><td>pending → <b>confirmed</b></td><td>Shop (manages shop)</td><td><code>confirm_booking</code>: booking still pending; pickup date not already past (Phase 11 stale-request guard); <code>booking_window_overlaps()</code> returns false for confirmed/completed windows on that vehicle.</td></tr>
+    <tr><td>pending → <b>rejected</b></td><td>Shop</td><td><code>reject_booking</code>: reason stored; customer notified.</td></tr>
+    <tr><td>pending/confirmed → <b>cancelled</b></td><td>Customer</td><td><code>canCustomerCancel</code>: status is pending or confirmed <b>and</b> pickup date ≥ today (Dhaka timezone).</td></tr>
+    <tr><td>confirmed → <b>completed</b></td><td>Shop</td><td><code>canShopComplete</code>: status confirmed <b>and</b> pickup date ≤ today.</td></tr>
+    <tr><td>completed → review</td><td>Booking's customer</td><td><code>submit_booking_review</code>: booking belongs to caller, status completed, no existing review; shop members and admins cannot review their own shop (Phase 11).</td></tr>
+  </tbody>
+</table>
+<div class="callout info"><b class="tag">Double-booking prevention</b>
+Two <i>pending</i> requests may overlap — a request is not a reservation. The moment a shop confirms, the database checks overlapping <i>confirmed</i> and <i>completed</i> bookings for that vehicle, including completed rentals whose window has not ended yet (Phase 11 fix), and refuses the overlap. Back-to-back rentals (return day equals next pickup day) are allowed. A partial index <code>bookings_active_window_idx</code> keeps the check fast.</div>
+
+<h3>6.2 Pricing, advance and commission (snapshot model)</h3>
+<div class="grid2">
+  <div class="card"><span class="k">Pure TypeScript (tested)</span><h4>computeBookingFinancials()</h4><p>Rounds via integer paisa (<code>toPaisa/fromPaisa</code>) to match Postgres <code>round(x, 2)</code> half-up. Percentages are clamped 0–100 and parsed with a strict input pattern (max 2 decimals).</p></div>
+  <div class="card"><span class="k">Database (truth)</span><h4>apply_booking_financials trigger</h4><p>On booking insert, reads the shop's <code>advance_percentage</code> and <code>commission_percentage</code> (fallback to platform default commission, basis <code>booking_total</code>) and writes every money column onto the booking row.</p></div>
+</div>
+<pre class="wrap">totalAmount     = max(rentalSubtotal + additionalCharges − discountAmount, 0)      → rounded to 2 decimals
+advanceAmount   = totalAmount × advancePercentage / 100
+remainingBalance= totalAmount − advanceAmount
+commissionAmount= totalAmount × commissionPercentage / 100      (commission is independent of the advance)
+shopEarnings    = totalAmount − commissionAmount</pre>
+<p><b>Worked example:</b> ৳1,800/day × 3 days = <b>৳5,400</b> total; advance 20% = <b>৳1,080</b>, remaining <b>৳4,320</b>; commission 10% = <b>৳540</b>; shop earnings = <b>৳4,860</b>.</p>
+<div class="callout good"><b class="tag">Why snapshots matter (and were verified)</b>
+A booking stores its own subtotal, advance %, commission %, totals and shop/vehicle display fields at creation time. If the platform later changes commission from 10% to 12%, or a shop changes its advance policy or renames a vehicle, <b>existing bookings keep their original numbers</b>. This isolation was observed live during Phase 8: an existing booking kept 0% advance / 0% commission / ৳5,400 net while the platform rate changed.</div>
+
+<h3>6.3 Payment status is separate from booking status</h3>
+<p>Booking status answers “where is the rental?”; <code>payment_status</code> answers “what has been paid?”. A recorded payment never confirms a booking on its own, and a confirmed booking can still be <code>unpaid</code>/<code>advance_due</code>. The enforcement trigger <code>enforce_booking_payment_status</code> keeps transitions coherent. In the current product no online money moves: <code>payments</code>, <code>refunds</code> and <code>payouts</code> exist and are displayed read-only to shops/admins; the provider adapter (<code>paymentProviders.ts</code>) exposes <code>PaymentProviderUnavailableError</code> instead of faking success — a deliberate honesty rule.</p>
+
+<h3>6.4 Reviews, reports and moderation</h3>
+<ol class="tight">
+  <li><b>Create</b> — <code>submit_booking_review</code> validates caller = booking customer, status = completed, one review per booking; snapshots vehicle name + author display name so history survives profile/vehicle changes. Rating is bounded 1–5 by schema and SQL.</li>
+  <li><b>Edit</b> — <code>update_my_review</code> lets the author update their own review body/rating only while it is not moderated-hidden (per RPC rules).</li>
+  <li><b>Report</b> — any signed-in reader can <code>report_review</code> with a reason + details; reports go to admins with status <code>open</code>.</li>
+  <li><b>Moderate</b> — <code>moderate_review</code> (admin only) toggles <code>published ↔ hidden</code>, requires a note, writes a <code>review_moderation_events</code> row, notifies the author, and can resolve the linked report. Reviews are <b>never deleted</b>.</li>
+  <li><b>Public ratings</b> — <code>shop_rating_summary</code> aggregates only <code>published</code> reviews; hidden rows are excluded everywhere; the public shop page shows a neutral empty state until real reviews exist.</li>
+</ol>
+
+<h3>6.5 Notifications pipeline</h3>
+<div class="flow">
+  <div class="flow-row">
+    <div class="flow-box"><b>Domain event</b><small>booking requested / confirmed / rejected / cancelled / completed; shop application decided; vehicle moderated; review posted/reported/moderated</small></div>
+    <span class="arrow-inline">→</span>
+    <div class="flow-box"><b>Trigger handler</b><small><code>handle_*_notifications()</code> resolves recipients (customer, shop members, admins) and reads preferences.</small></div>
+    <span class="arrow-inline">→</span>
+    <div class="flow-box"><b>create_notification</b><small>Single write path; <code>dedupe_key</code> + partial unique index make re-firing idempotent.</small></div>
+    <span class="arrow-inline">→</span>
+    <div class="flow-box"><b>UI</b><small><code>useNotificationPreview</code> → bell with unread count; full list on <code>/…/notifications</code>; mark read via RPC/update; preferences in settings.</small></div>
+  </div>
+</div>
+<p class="small">Email is intentionally a stub: <code>emailProviders.ts</code> defines the provider interface (resend / postmark / ses / smtp) with status <code>not_configured</code>, and the preferences card tells users plainly that email updates are coming soon and their choice is saved.</p>
+
+<!-- ============================== 7. ROUTES ============================== -->
+<h2 class="section" id="s7"><span class="num">7</span>Routes &amp; access control</h2>
+<p class="section-sub">Every URL in the router, the guard that protects it, and the files that back it.</p>
+
+<table>
+  <thead><tr><th style="width:12%">Area</th><th style="width:38%">Paths</th><th style="width:17%">Guard</th><th style="width:33%">Backing pages / notes</th></tr></thead>
+  <tbody>
+    <tr><td><b>Public</b></td><td><code>/</code>, <code>/vehicles</code>, <code>/vehicles/:id</code>, <code>/shops</code>, <code>/shops/:slug</code>, <code>/about</code>, <code>/contact</code>, <code>/how-it-works</code></td><td>PublicLayout</td><td>HomePage, VehiclesPage, VehicleDetailPage, ShopsPage, ShopPage, About, Contact, HowItWorks</td></tr>
+    <tr><td><b>Auth</b></td><td><code>/login</code>, <code>/register</code>, <code>/register/customer</code>, <code>/register/partner</code>, <code>/forgot-password</code></td><td>GuestOnly</td><td>Signed-in users are redirected to their role's landing path; ResetPasswordPage (<code>/reset-password</code>) stays public because the recovery link creates the session itself.</td></tr>
+    <tr><td><b>Fallback</b></td><td><code>*</code></td><td>—</td><td>NotFoundPage inside PublicLayout</td></tr>
+    <tr><td><b>Partner application</b></td><td><code>/shop/application</code> (<code>/shop/status</code> redirects here)</td><td>ShopStatusGate</td><td>Signed-in non-admin without an approved shop; approved shops go to /shop/dashboard. Shows pending / rejected / suspended states and resubmission.</td></tr>
+    <tr><td><b>Rider workspace</b></td><td><code>/dashboard</code>, <code>/dashboard/bookings</code>, <code>/dashboard/bookings/:id</code>, <code>/dashboard/notifications</code>, <code>/dashboard/profile</code>, <code>/dashboard/settings</code></td><td>CustomerArea + DashboardLayout(customer)</td><td>Customers only; admin → /admin; shop owners → their workspace; a customer with an approved shop is moved to /shop/dashboard.</td></tr>
+    <tr><td><b>Shop workspace</b></td><td><code>/shop/dashboard</code>, <code>/shop/notifications</code>, <code>/shop/profile</code></td><td>ShopArea</td><td>Any shop member or shop_owner profile. Profile/overview available even while pending (status guidance shown).</td></tr>
+    <tr><td><b>Shop (approved)</b></td><td><code>/shop/vehicles</code>, <code>/shop/vehicles/new</code>, <code>/shop/vehicles/:id/edit</code>, <code>/shop/bookings</code>, <code>/shop/bookings/:id</code>, <code>/shop/finance</code>, <code>/shop/reviews</code></td><td>ApprovedShopGate</td><td>Requires a membership whose shop verification_status is <code>approved</code>; otherwise redirects to /shop/dashboard.</td></tr>
+    <tr><td><b>Admin</b></td><td><code>/admin</code>, <code>/admin/shops</code>, <code>/admin/shops/:shopId</code>, <code>/admin/vehicles</code>, <code>/admin/bookings</code>, <code>/admin/finance</code>, <code>/admin/reviews</code>, <code>/admin/users</code>, <code>/admin/users/:userId</code>, <code>/admin/settings</code>, <code>/admin/notifications</code></td><td>AdminArea + DashboardLayout(admin)</td><td>Admin role only; other roles are sent to their own landing path.</td></tr>
+  </tbody>
+</table>
+
+<table>
+  <thead><tr><th style="width:24%">Account state</th><th style="width:26%">resolvePostAuthPath</th><th style="width:50%">Reason</th></tr></thead>
+  <tbody>
+    <tr><td>No session</td><td><code>/login</code></td><td>Guarded areas require authentication.</td></tr>
+    <tr><td>Admin</td><td><code>/admin</code></td><td>Admins only see the admin panel; /dashboard and /shop redirect there.</td></tr>
+    <tr><td>Approved shop member</td><td><code>/shop/dashboard</code></td><td>Shop tools unlock only after approval.</td></tr>
+    <tr><td>Shop owner/member, not yet approved</td><td><code>/shop/application</code></td><td>Shows application status, resubmission, rejection reason.</td></tr>
+    <tr><td>Customer</td><td><code>/dashboard</code></td><td>Rider home with bookings, profile, settings.</td></tr>
+  </tbody>
+</table>
+<div class="callout info"><b class="tag">UX guard ≠ security</b>
+Guards only decide <i>which screen</i> a person sees. If someone typed a URL directly or replayed API calls, the database would still deny the data — a pending shop's inserts fail RLS, a customer cannot read another customer's booking, and an admin cannot silently edit bookings (write-rule triggers + read-only RPC surface).</div>
+
+<!-- ============================== 8. FEATURES ============================== -->
+<h2 class="section" id="s8"><span class="num">8</span>Feature breakdown</h2>
+<p class="section-sub">Nine modules, each with the files that matter and the decision that shapes it.</p>
+
+<h3>8.1 Auth &amp; profiles — <code>features/auth</code></h3>
+<p><b>Files:</b> <code>context/AuthProvider.tsx</code>, <code>services/authService.ts</code>, <code>profileService.ts</code>, <code>postAuthService.ts</code>, <code>shopService.ts</code>, <code>avatarStorageService.ts</code>, <code>lib/roleRouting.ts</code>, <code>lib/authErrors.ts</code>, <code>schemas/authSchemas.ts</code>, <code>components/AuthShell.tsx</code> + fields.</p>
+<p><b>Flow:</b> <code>signUpCustomer</code> / <code>signUpPartner</code> → email confirmation → login → AuthProvider loads profile + shop memberships → landing route. Partner signup also carries shop details and, after confirmation/login, submits the shop application if it doesn't exist yet. <code>AuthShell</code> renders the split photo layout on auth pages; <code>SupabaseSetupNotice</code> replaces forms when env credentials are missing.</p>
+<p><b>Decisions:</b> error translation layer (<code>authErrors.ts</code>) maps provider messages to human sentences; profiles are auto-created by a DB trigger (<code>handle_new_user</code>) so no client can forget or spoof the row; role cannot be self-edited (write-rule trigger).</p>
+
+<h3>8.2 Shops &amp; applications — <code>shopService</code>, <code>ShopApplicationPage</code>, admin shops</h3>
+<p><b>Flow:</b> partner form → <code>create_shop_application</code> RPC (status pending, owner membership created) → admin opens <code>AdminShopsPage</code>/<code>AdminShopDetailPage</code> → <code>review_shop_application(approve/reject)</code> → approval sets shop <code>approved</code> and <code>sync_shop_owner_role</code> promotes the profile to <code>shop_owner</code>; rejection stores reason; owner can <code>resubmit_shop_application</code> (never auto-approves). Public pages read approved shops plus their published vehicles.</p>
+<p><b>Decisions:</b> slug generated and unique for clean public URLs (<code>/shops/:slug</code>); verification is stateful (<code>pending → approved/rejected → suspended</code>) rather than a boolean, so the UI can guide each case; suspended users keep login but lose shop tools and see contact guidance.</p>
+
+<h3>8.3 Vehicles &amp; moderation — <code>features/vehicles</code></h3>
+<p><b>Files:</b> <code>vehicleService.ts</code> (public fetch with shop embed, shop CRUD, RPC wrappers), <code>vehicleStorageService.ts</code> (uploads to <code>vehicle-images/&lt;shopId&gt;/…</code>), <code>VehicleCard</code>, <code>CategoryCard</code>, <code>SearchForm</code>, <code>DatePickerField</code>, <code>VehicleImageUploader</code>, pages <code>VehiclesPage</code>, <code>VehicleDetailPage</code>, <code>ShopVehiclesPage</code>, <code>VehicleFormPage</code>, <code>AdminVehiclesPage</code>.</p>
+<p><b>Flow:</b> approved shop creates listing (draft) → uploads images → <code>submit_vehicle_listing</code> (status under_review) → admin <code>review_vehicle_listing</code> (publish / reject with reason) → published listings appear in <code>fetchPublicVehicles()</code> (ordered newest first). Unpublish available to owners; owners cannot set status directly.</p>
+<p><b>Decisions:</b> listing data validation both in Zod (<code>vehicleSchemas</code>) and DB (checks + trigger); public queries use a restricted column list + public shop embed so private columns never leak; the catalog filters client-side from the public query and stores filter state in URL query params for shareable links.</p>
+
+<h3>8.4 Bookings — <code>features/bookings</code></h3>
+<p><b>Files:</b> <code>bookingService.ts</code>, <code>bookingMath.ts</code> (daysBetween, parseIsoDate, todayInDhaka, bookingWindowsOverlap, findOverlappingConflicts, canCustomerCancel, canShopComplete, estimateRentalPrice), <code>bookingErrors.ts</code>, <code>BookingRequestCard</code>, <code>BookingStatusBadge</code>, <code>ShopBookingActionDialog</code>, <code>CancelBookingDialog</code>, <code>AdminBookingDetailDialog</code>; pages under customer/shop/admin.</p>
+<p><b>Flow:</b> vehicle page + dates + contact → validation → <code>create_booking_request</code> → snapshot + reference → customer &amp; shop views of the same booking with different actions → confirm/reject/cancel/complete via RPC → notifications at each step. Customer view shows breakdown + status; shop view adds action dialogs and overlap warnings; admin view is read-only.</p>
+<p><b>Decisions:</b> dates are ISO strings compared lexicographically (no timezone ambiguity); “today” is computed in Dhaka timezone (<code>todayInDhaka</code>) so edge-of-day rules are consistent for the target market; one shared booking card component renders both roles with feature flags; all mutation errors are translated to user sentences.</p>
+
+<h3>8.5 Finance — <code>features/finance</code></h3>
+<p><b>Files:</b> <code>money.ts</code>, <code>summary.ts</code>, <code>paymentLabels.ts</code>, <code>paymentProviders.ts</code>, <code>financeService.ts</code>, <code>BookingPriceBreakdown</code>, <code>PaymentStatusBadge</code>; pages <code>ShopFinancePage</code>, <code>AdminFinancePage</code>.</p>
+<p><b>Flow:</b> shop edits advance % (validated input, live pricing preview with sample total) → <code>set_shop_advance_percentage</code>. Admin edits platform default commission (10% → 12% verified live). Dashboards compute cards from rows: active booking value, confirmed earnings, advance due, completed; shop finance lists payments/refunds read-only; admin finance aggregates platform totals and payouts across shops. A provider adapter interface is defined but intentionally returns <code>PaymentProviderUnavailableError</code>.</p>
+<p><b>Decisions:</b> money in <code>numeric(10,2)</code> in Postgres and integer-paisa math in TS so both sides round half-paisa identically (tested); summaries are pure functions over fetched rows (<code>summarizeShopFinances</code>, <code>summarizePlatformFinances</code>) so they are unit-tested and tolerate empty lists; commission basis stored in settings for future flexibility.</p>
+
+<h3>8.6 Reviews — <code>features/reviews</code></h3>
+<p><b>Files:</b> <code>reviewService.ts</code>, <code>useReviews.ts</code>, <code>mappers.ts</code> (<code>toRatingSummary</code>), <code>reviewErrors.ts</code>, <code>reviewLabels.ts</code>, <code>StarRating</code>, <code>ReviewForm</code>, <code>ReviewCard</code>, <code>ReviewReportDialog</code>, <code>RatingSummaryCard</code>, <code>ShopReviewsSection</code>, <code>BookingReviewPanel</code>.</p>
+<p><b>Flow:</b> customer opens a completed booking → <code>BookingReviewPanel</code> shows create/edit form → submitted via <code>submit_booking_review</code> → appears on public <code>/shops/:slug</code> through <code>get_shop_reviews</code> + <code>shop_rating_summary</code>; shop owner sees reviews in <code>ShopReviewsPage</code> and can report (not edit/delete); admin works the queue in <code>AdminReviewsPage</code> with report resolution and moderation history dialog.</p>
+<p><b>Decisions:</b> RPC-based reads hide reporter identities and enforce “own shop only” for shop views; rating math is a pure mapper (tested for neutral empty state); hidden reviews are filtered in SQL so no client bug can leak them.</p>
+
+<h3>8.7 Notifications — <code>features/notifications</code>, <code>pages/shared/NotificationsPage</code></h3>
+<p><b>Files:</b> <code>notificationService.ts</code>, <code>useNotifications.ts</code> (<code>useNotificationPreview</code>), <code>NotificationBell</code>, <code>NotificationItem</code>, <code>NotificationPreferencesCard</code>, <code>labels.ts</code>, <code>emailProviders.ts</code>; DB: <code>notifications</code>, <code>notification_preferences</code>, triggers.</p>
+<p><b>Flow:</b> domain triggers → <code>create_notification</code> (dedupe) → bell queries preview every page (SiteHeader) → notifications page lists all with unread state and action links → preferences toggle stored per user.</p>
+<p><b>Decisions:</b> generating notifications in the database means every path (RPC, admin action, direct table write) produces them consistently; <code>dedupe_key</code> prevents duplicates; unread count is a lightweight count query, not a full list fetch.</p>
+
+<h3>8.8 Admin panel — <code>pages/admin</code>, <code>features/admin</code></h3>
+<p><b>Pages:</b> Overview (counts + recent activity from reviewed records), Shops + detail, Vehicles, Bookings, Finance, Reviews, Users + detail, Settings. <b>Service:</b> <code>adminService.ts</code> aggregates profiles/shops/vehicles/bookings for overview and lists; <b>decisions:</b> admin actions are limited to states the schema can actually represent (no fake “suspend user” buttons), booking admin view is read-only, audit visibility is honest (shows stored <code>reviewed_at</code> + current status rather than pretending a full audit log exists; review moderation has its own event log).</p>
+
+<h3>8.9 Home &amp; marketing pages</h3>
+<p><b>HomePage</b> composes: full-bleed photo hero (<code>coast-scooter-wide.jpg</code>, eager + high priority, gradient overlay, pill badge, headline, CTAs) → <code>SearchForm</code> (Zod-validated, navigates to <code>/vehicles?location=…&amp;pickup=…&amp;return=…</code>) → <code>CategorySection</code> (three categories linking to filtered catalog) → <code>HowItWorks</code> → <code>WhyRideLocal</code> → <code>PopularRides</code> (live top-3 published vehicles via shared <code>['public-vehicles']</code> query, hides itself when none). <b>Decisions:</b> no fake sample data on a real product page; <code>Reveal</code> handles scroll-in animation with reduced-motion respect; the deleted <code>/locations</code> placeholder was removed with its links because it only previewed hardcoded destinations.</p>
+
+<!-- ============================== 9. HISTORY ============================== -->
+<h2 class="section" id="s9"><span class="num">9</span>Build history — phase by phase</h2>
+<p class="section-sub">What was built, why it was built in that order, and which alternatives were rejected at each step.</p>
+
+<table>
+  <thead><tr><th style="width:7%">Phase</th><th style="width:13%">When</th><th style="width:31%">Delivered</th><th style="width:26%">Why at this point</th><th style="width:23%">Alternative rejected</th></tr></thead>
+  <tbody>
+    <tr><td><b>2</b></td><td>24 Nov 2026</td><td>Auth, profiles/roles, shops, shop_members, application RPCs, RLS, triggers (3 migrations)</td><td>Nothing else can be trusted before identity and ownership exist.</td><td>Custom Express + JWT API (more infrastructure) or client-managed role checks (forgeable).</td></tr>
+    <tr><td><b>3</b></td><td>24 Nov 2026</td><td>Shop profile fields (region, cover, review metadata), <code>shop-images</code> bucket, path-ownership storage policies</td><td>Shops need a public identity before they can attract riders.</td><td>Private bucket + signed URLs (extra round-trips, no benefit for public logos).</td></tr>
+    <tr><td><b>4</b></td><td>24 Nov 2026</td><td>Vehicles table, moderation statuses, <code>vehicle-images</code> bucket, submit/unpublish/review RPCs</td><td>Marketplace needs inventory; moderation before public visibility protects quality.</td><td>Instant publish (no admin gate) or client-controlled status column.</td></tr>
+    <tr><td><b>5</b></td><td>25 Nov 2026</td><td>Bookings table, reference generator, create/confirm/reject/cancel/complete RPCs, overlap function, display snapshots</td><td>The core transaction — must be concurrency-safe from day one.</td><td>Client-side overlap check only (race conditions); no snapshots (history breaks on edits).</td></tr>
+    <tr><td><b>6</b></td><td>26 Nov 2026</td><td>Customer experience: avatars bucket, profile editing</td><td>Riders need a personal identity and settings page.</td><td>External avatar service (privacy, dependency).</td></tr>
+    <tr><td><b>7</b></td><td>before 8</td><td>Admin panel refinement, admin profile/settings editor</td><td>Admins need a usable console before money features add more to monitor.</td><td>Raw SQL for admins (not a product).</td></tr>
+    <tr><td><b>8</b></td><td>26 Nov 2026</td><td>Advance %, commission, <code>platform_settings</code>, booking financial snapshots (trigger), payments/refunds/payouts/payout_items, payment status enum, commission RPCs, TS money math</td><td>Business model needs recorded pricing policy and immutable history before real money providers are attached.</td><td>Storing money as floats (rounding bugs) or recomputing from current policy (rewrites history).</td></tr>
+    <tr><td><b>9</b></td><td>26 Nov 2026</td><td>Notifications: tables, preferences, kinds, trigger handlers, dedupe key, bell + page + preferences UI</td><td>Booking flow now changes state from multiple sides — users must be told.</td><td>App-level inserts (misses admin/RPC paths) or email-first (delivery infra not chosen).</td></tr>
+    <tr><td><b>10</b></td><td>26 Nov 2026</td><td>Reviews, reports, moderation events, RPCs, rating summary, UI across customer/shop/admin/public</td><td>Trust layer for the marketplace, after completed bookings exist to review.</td><td>Deleting reviews on reports (loses audit trail); open reviews without completed-booking gate.</td></tr>
+    <tr><td><b>11</b></td><td>26 Nov 2026</td><td>Audit fixes: overlap includes completed-unended rentals, stale pending cannot be confirmed after pickup, shop members cannot review own shop, partial index; unit tests added</td><td>Formal review of edge cases before more feature work.</td><td>Accepting known gaps; client-side-only fixes.</td></tr>
+    <tr><td><b>12</b></td><td>28 Nov → Dec 2026</td><td>Visual redesign: new design tokens, restyled public/catalog/detail/auth/shop pages, enlarged dashboards, photo hero, real photography replaced AI imagery, <code>/locations</code> removed</td><td>Product looked like an engineering demo; needed a credible travel brand.</td><td>Keeping the first-pass template look; inventing destination content (rejected because it was fake).</td></tr>
+    <tr><td><b>Polish</b></td><td>25 Dec 2026</td><td>Comments removed, developer-facing copy → product copy, sample rides removed, small fixes, README refresh, verification</td><td>Final pass to make the repository and UI read as a finished, semi-professional product.</td><td>See section 10.</td></tr>
+  </tbody>
+</table>
+
+<div class="grid2">
+  <div class="card"><span class="k">Order rationale</span><h4>Why identity → inventory → transaction → money → engagement</h4><p>Each phase depends on the tables and security helpers of the previous one: bookings need vehicles + shops + profiles; finance snapshots need bookings; notifications and reviews need state transitions to react to. Building in this order meant every new RPC could rely on already-audited helpers (<code>manages_shop</code>, <code>is_admin</code>).</p></div>
+  <div class="card"><span class="k">Process</span><h4>Migration discipline</h4><p>One SQL file per change set, ordered by timestamp, applied manually by the project owner in the Supabase SQL editor; <code>setup_all.sql</code> keeps a fresh-project bootstrap in sync. Phase 11 explicitly avoids dropping tables, deleting rows or rewriting data.</p></div>
+</div>
+
+<!-- ============================== 10. POLISH ============================== -->
+<h2 class="section" id="s10"><span class="num">10</span>The final polish pass (25 December 2026)</h2>
+<p class="section-sub">The last session's work: make the code look and read semi-professional without changing behaviour.</p>
+
+<div class="grid3">
+  <div class="card"><span class="k">Directive</span><h4>Remove code comments</h4><p>All non-essential comments stripped from TS/TSX/config/test files; directives and SQL kept.</p></div>
+  <div class="card"><span class="k">Directive</span><h4>Fix visible rough edges</h4><p>Developer-facing notes, fake sample data, dead placeholders, inconsistent links.</p></div>
+  <div class="card"><span class="k">Guardrail</span><h4>No behaviour changes</h4><p>Only copy, structure, small bug fixes and dead-code removal — schema untouched.</p></div>
+</div>
+
+<h3>10.1 Workstreams, in the order they were done</h3>
+<table>
+  <thead><tr><th style="width:5%">#</th><th style="width:20%">Workstream</th><th style="width:41%">What was done</th><th style="width:17%">Why</th><th style="width:17%">Alternatives considered</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><b>Backup first</b></td><td>Copied <code>src/</code>, <code>tests/</code>, <code>supabase/</code>, configs, <code>README.md</code> to a temp backup folder before touching anything.</td><td>Make every change reversible without git.</td><td>Initialising git (project is not a repo; would add noise).</td></tr>
+    <tr><td>2</td><td><b>Comment removal</b></td><td>Removed JSDoc/block/line comments from app code, services, libs, schemas, migrations-adjacent configs, <code>vite.config.ts</code>, <code>tsconfig*.json</code>, tests loader. Kept <code>/// &lt;reference types="vite/client" /&gt;</code>, string-literal <code>'//'</code> checks, <code>.env.example</code> docs and SQL migration comments. Caught edge cases: an emptied catch block became <code>catch { return }</code>; a script that dropped a trailing newline was corrected.</td><td>Requested cleanup so files read as product code, not tutorial notes.</td><td>Automated AST reprint of whole files (risk of style churn); leaving comments (fails the request).</td></tr>
+    <tr><td>3</td><td><b>PhaseNote → InfoNote</b></td><td>Renamed the shared note component to a neutral name (<code>components/common/InfoNote.tsx</code>) and updated imports/usages across 26 files; deleted <code>PhaseNote.tsx</code>.</td><td>“PhaseNote” leaked internal phase vocabulary; same API meant a safe rename.</td><td>Keeping both names (dead export); keeping the old name and only editing text.</td></tr>
+    <tr><td>4</td><td><b>Copy rewrite (~30 files)</b></td><td>Replaced developer language (“Phase X”, “schema”, “migration”, “RLS”, “database enforces”, “not activated”, “placeholder”, “finalizing”, “coming soon”, “Live preview”) with honest product language across public, customer, shop and admin notes, payment labels, error messages, auth highlights and settings.</td><td>Users should read product copy, not implementation notes.</td><td>Deleting the notes entirely (loses useful expectations like “shop confirms availability”); hiding them behind a dev flag (extra complexity).</td></tr>
+    <tr><td>5</td><td><b>Contact page rewrite</b></td><td>Replaced the “contact channels finalizing” cards with three audience cards (Riders → bookings, Rental shops → partner registration, Partners → how it works) with real links; removed the “no messages are collected” preview note.</td><td>The page looked unfinished and offered dead-end text.</td><td>Adding a fake contact form (dishonest without backend); linking to mailto (no inbox exists).</td></tr>
+    <tr><td>6</td><td><b>Remove sample content</b></td><td>Rewrote <code>PopularRides</code> to query real published vehicles (same <code>['public-vehicles']</code> cache key) and render top 3 with the real <code>VehicleCard</code> + skeleton loading, hiding the section on error/empty. Deleted <code>sampleRides.ts</code> and six unused <code>ride-*.jpg</code> assets.</td><td>“Sample” badges and invented listings on a live homepage undermine trust.</td><td>Keeping placeholders until real data exists (chosen against — real data already flows).</td></tr>
+    <tr><td>7</td><td><b>Small fixes</b></td><td>Footer “List your shop” → <code>/register/partner</code>; footer year hoisted to a module constant (removes a React-compiler purity warning); auth hero image lazy → eager + high fetch priority; shop page fallback “Location coming soon” → “Local rental partner”; 404 copy trimmed; README + <code>supabase/README.md</code> refreshed to current state.</td><td>Consistency, first-paint quality, docs that match reality.</td><td>Leaving stale README (misleads reviewers); CSS/size tweaks that alter design (out of scope).</td></tr>
+    <tr><td>8</td><td><b>Verification</b></td><td>Grep check for leftover comments (only the CSS universal selector line matched, plus the kept Vite directive); <code>npx tsc -b</code> clean; <code>npx oxlint</code> 0 errors / 46 warnings (down from 47 — the fixed purity warning); <code>npm test</code> 18/18; <code>npm run build</code> success; headless-Edge screenshots of home, contact, about, how-it-works, register, vehicles and 404 reviewed.</td><td>Prove nothing broke and show the visual result.</td><td>Declaring success without checks (rejected — claims must be evidence-based).</td></tr>
+  </tbody>
+</table>
+
+<div class="callout warn"><b class="tag">Honest note about verification</b>
+The sandbox could not resolve the Supabase host, so the live catalog/shop pages rendered their loading skeletons in screenshots here. That is expected outside the real network: the code paths, guards and bundle were verified statically and by tests, while database-backed rendering must be confirmed in the owner's browser where Supabase is reachable.</div>
+
+<h3>10.2 Before → after examples (say these if asked)</h3>
+<table>
+  <thead><tr><th style="width:36%">Before (developer-facing)</th><th style="width:64%">After (product-facing)</th></tr></thead>
+  <tbody>
+    <tr><td>“Status changes run through a protected database function, and owners cannot change their own verification status.”</td><td>“Approving a shop unlocks the shop workspace for its owner. Owners cannot change their own verification status.”</td></tr>
+    <tr><td>“Estimates and advance amounts are snapshotted from the shop policy … online payments are not activated.”</td><td>“Estimates and advance amounts are fixed from the shop's policy when you send a request. Payment status is tracked separately and never confirms a rental on its own — RideLocal does not collect payments online.”</td></tr>
+    <tr><td>“Reviews are not available yet. Apply the Phase 10 Supabase migration, then reload this page.”</td><td>“Reviews are unavailable right now. Please try again shortly.”</td></tr>
+    <tr><td>“Sample listings for layout preview only…” (homepage)</td><td>Section removed; replaced by live “Fresh listings — Popular rides” from published vehicles.</td></tr>
+    <tr><td>Footer “List your shop” → <code>/register</code> (chooser)</td><td>Direct to <code>/register/partner</code>, matching header and hero.</td></tr>
+  </tbody>
+</table>
+
+<!-- ============================== 11. TESTING ============================== -->
+<h2 class="section" id="s11"><span class="num">11</span>Testing &amp; verification</h2>
+<p class="section-sub">What is mechanically proven, how to reproduce it, and what still needs a human.</p>
+
+<table>
+  <thead><tr><th style="width:22%">Suite / group</th><th style="width:9%">Tests</th><th style="width:69%">What it proves</th></tr></thead>
+  <tbody>
+    <tr><td><b>booking dates</b></td><td>3</td><td>Calendar day billing (e.g. Dec 1 → Dec 4 = 3 days × ৳1,500 = ৳4,500); same-day/reversed/malformed ranges rejected; impossible dates (Feb 30, month 13) rejected instead of JS Date rollover.</td></tr>
+    <tr><td><b>availability windows</b></td><td>3</td><td>Back-to-back rentals are free; overlapping windows flagged; the booking being checked can be excluded; missing return time means end of return day.</td></tr>
+    <tr><td><b>booking actions</b></td><td>3</td><td>Cancel allowed only for pending/confirmed not yet started; blocked for started/completed/rejected; complete allowed only for confirmed whose pickup date arrived — mirroring the SQL workflow with Dhaka-time “today”.</td></tr>
+    <tr><td><b>financial calculations</b></td><td>4</td><td>Subtotal/advance/remaining/commission/earnings formulas; 0%, 5%, 50%, 100% advances; commission independent of advance; half-paisa rounding matches SQL <code>round(x,2)</code>; percentage clamping and strict input parsing.</td></tr>
+    <tr><td><b>financial summaries</b></td><td>2</td><td>Shop and platform totals derived only from passed rows; empty lists tolerated without NaN.</td></tr>
+    <tr><td><b>review rating summary</b></td><td>2</td><td>DB row → card model mapping; neutral summary when nothing published.</td></tr>
+    <tr><td><b>Static gates</b></td><td>—</td><td><code>npm run build</code> = <code>tsc -b &amp;&amp; vite build</code>: strict typecheck (app + node projects) and production bundling. <code>npm run lint</code>: oxlint, 0 errors; remaining warnings are React-Compiler notices about RHF's <code>watch()</code> API, documented and non-blocking.</td></tr>
+  </tbody>
+</table>
+
+<div class="grid2">
+  <div class="card"><span class="k">Reproduce</span><h4>Commands</h4><p><code>npm run dev</code> · <code>npm run build</code> · <code>npm run lint</code> · <code>npm test</code> · <code>npm run preview</code>. Tests import the real TS helpers through <code>tests/ts-resolve.mjs</code> so there is no duplicated test copy of the formulas.</p></div>
+  <div class="card"><span class="k">Limit</span><h4>What automated tests don't cover</h4><p>Live Supabase integration (RLS policies, RPC permissions against the hosted DB) and browser UI flows are not automated here — they were exercised during phases through the dashboard and screenshots where reachable, and should be confirmed with real credentials (two browsers: customer and shop) before release.</p></div>
+</div>
+
+<!-- ============================== 12. LIMITS ============================== -->
+<h2 class="section" id="s12"><span class="num">12</span>Known limitations &amp; honest status</h2>
+<p class="section-sub">State these before anyone asks — they are product decisions, not hidden bugs.</p>
+
+<table>
+  <thead><tr><th style="width:26%">Area</th><th style="width:37%">Current state</th><th style="width:37%">Why / what would come next</th></tr></thead>
+  <tbody>
+    <tr><td><b>Online payments</b></td><td>Not collected. Ledgers and provider enum exist; adapter throws <code>PaymentProviderUnavailableError</code>; UI says payment is arranged directly with the shop.</td><td>Needs a merchant account and server-side verification; the tables and status machine are ready. Next: bKash/Nagad adapter + webhook verification function.</td></tr>
+    <tr><td><b>Email delivery</b></td><td>Stub adapter (<code>not_configured</code>); preferences saved; card says coming soon.</td><td>Choose provider (Resend/Postmark/SES/SMTP), edge function with template rendering and retry.</td></tr>
+    <tr><td><b>Migrations tail</b></td><td>Notifications, reviews and audit-fix SQL (Phase 9–11 files) are applied by the owner through the Supabase dashboard; earlier phases were confirmed applied.</td><td>Migrations are deliberately owner-run (no CLI credentials in the repo). The app degrades with translated messages if a function is missing.</td></tr>
+    <tr><td><b>Admin booking edits</b></td><td>Read-only by design.</td><td>Keeps the customer/shop as the only actors on a booking; avoids silent price/status changes. A future disputes tool would be separate and logged.</td></tr>
+    <tr><td><b>Account suspension</b></td><td>No suspend flag on profiles; roles come from shop approval only.</td><td>Schema has no suspension column; not faking buttons is the honest choice. Shops can be suspended at verification level.</td></tr>
+    <tr><td><b>Locations page</b></td><td>Removed (was a hardcoded placeholder).</td><td>Real destination discovery would be data-driven from approved shops' cities.</td></tr>
+    <tr><td><b>Bundle size</b></td><td>Main vendor chunk ~614 kB minified (177 kB gzip); build warns about &gt;500 kB chunks; every page is lazy-loaded.</td><td>Could split vendor further (React/Router/Supabase manual chunks) if needed; acceptable for now.</td></tr>
+    <tr><td><b>Multi-tenancy scale</b></td><td>Single owner per shop row with manager/staff roles available in the schema; public catalog loads published vehicles in one fetch.</td><td>For large inventories: server-side pagination and Postgres full-text search (the filter logic is already isolated in one page).</td></tr>
+  </tbody>
+</table>
+
+<!-- ============================== 13. Q&A ============================== -->
+<h2 class="section" id="s13"><span class="num">13</span>Review question bank</h2>
+<p class="section-sub">25 likely questions with short, confident answers. Rehearse the bold sentence; add detail from the cited section if pressed.</p>
+
+<div class="qa"><p class="q"><span>Q1</span>What is RideLocal and how does it make money?</p><p class="a">A multi-vendor marketplace for local bike/scooter rental shops. <b>Shops own the vehicles; RideLocal earns a recorded platform commission (default 10% of booking total) per booking.</b> Riders send requests, shops confirm availability and pricing, and money is settled directly with the shop today. <em>§1, §6.2</em></p></div>
+
+<div class="qa"><p class="q"><span>Q2</span>Why did you choose Supabase instead of writing your own backend?</p><p class="a"><b>It gives a real relational database, authentication, file storage and a secure API without a server to host.</b> The critical rules (permissions, booking confirmation, price snapshots, moderation) run inside Postgres as RLS, triggers and <code>SECURITY DEFINER</code> functions, so the React client never holds secrets and the trust boundary is the database. <em>§2</em></p></div>
+
+<div class="qa"><p class="q"><span>Q3</span>If everything is in the browser, isn't that insecure?</p><p class="a"><b>No — the browser only holds the publishable key, and every table has Row Level Security.</b> Route guards are UX only. RPCs re-check the caller's role inside the database, and write-rule triggers block protected columns. <code>config.ts</code> refuses to boot with a secret/service key. <em>§2, §5.5</em></p></div>
+
+<div class="qa"><p class="q"><span>Q4</span>Explain the booking flow from request to completion.</p><p class="a"><b>pending → confirmed → completed, with exited states rejected and cancelled.</b> The customer creates a request (snapshot pricing, booking reference). The shop accepts (overlap check runs at that moment), rejects, or later completes on/after the pickup date. The customer may cancel pending/confirmed before pickup. Only a completed booking can be reviewed. <em>§6.1</em></p></div>
+
+<div class="qa"><p class="q"><span>Q5</span>How do you prevent double bookings?</p><p class="a"><b>The database function <code>confirm_booking</code> calls <code>booking_window_overlaps()</code> for that vehicle before changing status.</b> Pending requests are not reservations and may overlap; confirmed/completed windows block overlaps; back-to-back rentals are allowed; a partial index keeps it fast. Phase 11 also made completed-but-not-ended rentals block the same dates. <em>§6.1</em></p></div>
+
+<div class="qa"><p class="q"><span>Q6</span>What is a pricing snapshot and why does it matter?</p><p class="a"><b>Each booking stores the totals, advance %, commission % and shop/vehicle details as they were when the request was created.</b> Changing the platform commission or a shop's advance policy later never rewrites history — we verified an existing booking kept 0%/0%/৳5,400 while the platform rate changed. <em>§6.2</em></p></div>
+
+<div class="qa"><p class="q"><span>Q7</span>How are advance and commission calculated?</p><p class="a"><b>Total = subtotal + charges − discount; advance = total × advance%; commission = total × commission%; remaining = total − advance; shop earnings = total − commission.</b> Commission is independent of the advance and its basis is stored in <code>platform_settings</code> (<code>booking_total</code>). <em>§6.2</em></p></div>
+
+<div class="qa"><p class="q"><span>Q8</span>How do you avoid rounding errors with money?</p><p class="a"><b>Postgres stores <code>numeric(10,2)</code> and the TypeScript layer converts to integer paisa before rounding, then back.</b> That mirrors SQL <code>round(x, 2)</code> half-up; unit tests cover half-paisa cases and percentage clamping. <em>§6.2, §11</em></p></div>
+
+<div class="qa"><p class="q"><span>Q9</span>Why is payment status separate from booking status?</p><p class="a"><b>They answer different questions: where the rental is vs what has been paid.</b> A recorded payment never confirms a booking on its own; the trigger <code>enforce_booking_payment_status</code> keeps transitions coherent. Online collection is intentionally off; the UI says so. <em>§6.3</em></p></div>
+
+<div class="qa"><p class="q"><span>Q10</span>Why are online payments not live? Isn't that unfinished?</p><p class="a"><b>It is a deliberate scope decision, implemented honestly.</b> Payment/refund/payout tables, statuses and a provider adapter interface are ready, but without a real merchant account we refuse to fake transactions — the adapter throws <code>PaymentProviderUnavailableError</code> instead of simulating success. <em>§2, §6.3, §12</em></p></div>
+
+<div class="qa"><p class="q"><span>Q11</span>Who can review a shop, and how is moderation handled?</p><p class="a"><b>Only the customer of a completed booking, once per booking.</b> Reviews snapshot author/vehicle names, can be reported by readers, and admins hide or restore them with a mandatory note and an append-only <code>review_moderation_events</code> log — never deleted. Shop members cannot review their own shop (Phase 11). Public ratings use published reviews only. <em>§6.4</em></p></div>
+
+<div class="qa"><p class="q"><span>Q12</span>How do notifications work without a server?</p><p class="a"><b>Database triggers on booking, shop, vehicle and review events call <code>create_notification</code>, which inserts idempotently using a <code>dedupe_key</code>.</b> Preferences are respected; the bell and notifications page read via TanStack Query. Email is a stub interface, not live. <em>§6.5</em></p></div>
+
+<div class="qa"><p class="q"><span>Q13</span>How is shop approval connected to roles?</p><p class="a"><b>Approval is an RPC (<code>review_shop_application</code>) restricted to admins; on approval a trigger (<code>sync_shop_owner_role</code>) promotes the owner's profile to <code>shop_owner</code>.</b> Applications always start pending; resubmission can never self-approve; owners cannot edit verification status. <em>§8.2, §5.3</em></p></div>
+
+<div class="qa"><p class="q"><span>Q14</span>Why does the app have guards if the database already enforces access?</p><p class="a"><b>Guards are UX routing, not security.</b> They send admins to <code>/admin</code>, approved shops to the workspace, pending applicants to the application page and guests to login. The real enforcement is RLS + RPC checks + write-rule triggers. <em>§7</em></p></div>
+
+<div class="qa"><p class="q"><span>Q15</span>What is the folder structure principle?</p><p class="a"><b>Feature-based modules</b> (<code>features/&lt;domain&gt;/{components,hooks,lib,schemas,services}</code>) with thin route pages and shared UI primitives. Pure logic (money, dates, overlap, summaries) is isolated in <code>lib</code> so it can be unit-tested without React or network. <em>§3</em></p></div>
+
+<div class="qa"><p class="q"><span>Q16</span>Why TanStack Query instead of Redux?</p><p class="a"><b>Most of the app's state is server state.</b> TanStack Query gives caching, deduplication and key-based invalidation (e.g. <code>['public-vehicles']</code> refreshes after any listing change). Auth session state is small and lives in a React context; global Redux would add boilerplate without benefit. <em>§2, §4.3</em></p></div>
+
+<div class="qa"><p class="q"><span>Q17</span>How are images uploaded and protected?</p><p class="a"><b>Three public-read storage buckets (avatars, shop-images, vehicle-images) with write policies checking the object path belongs to the caller.</b> DB helpers <code>owns_shop_storage_path</code> / <code>owns_vehicle_storage_path</code> verify ownership; buckets constrain MIME types and size. <em>§5.4</em></p></div>
+
+<div class="qa"><p class="q"><span>Q18</span>Why were the comments removed, and why is that not a loss?</p><p class="a"><b>They described the build process (“Phase 4 …”), not the code, and made the repository look like a tutorial.</b> Names, types and SQL already document behaviour; directives (<code>vite-env.d.ts</code>), string literals and SQL migration notes were kept. A backup of the pre-cleanup state exists. <em>§10</em></p></div>
+
+<div class="qa"><p class="q"><span>Q19</span>What changed in the final polish pass?</p><p class="a"><b>Comments removed; developer-facing UI copy rewritten across ~30 files; the <code>PhaseNote</code> component renamed to <code>InfoNote</code>; Contact page rebuilt with real links; sample rides replaced by live published vehicles (and sample assets deleted); footer link, footer year, auth hero priority and README fixed; all gates re-run green.</b> <em>§10.1</em></p></div>
+
+<div class="qa"><p class="q"><span>Q20</span>How did you verify the polish didn't break anything?</p><p class="a"><b>Typecheck clean, oxlint 0 errors (46 pre-existing RHF warnings, one fewer than before), 18/18 unit tests, production build success, grep confirming no leftover comments, and fresh screenshots of public pages.</b> Database-backed rendering was confirmed earlier in the owner's browser because this sandbox cannot reach the Supabase host. <em>§10.1, §11</em></p></div>
+
+<div class="qa"><p class="q"><span>Q21</span>What would you improve for scale?</p><p class="a"><b>Server-side pagination and search for the catalog, manual chunk splitting for the 614 kB vendor bundle, and moving notification bell updates to realtime subscriptions.</b> None block the current catalog size; the filtering and query logic are isolated so changes stay local. <em>§12</em></p></div>
+
+<div class="qa"><p class="q"><span>Q22</span>How is timezone handled for dates?</p><p class="a"><b>Dates are ISO <code>YYYY-MM-DD</code> strings compared lexicographically; “today” is computed in Dhaka time (<code>todayInDhaka</code>).</b> This avoids UTC day-boundary bugs for cancellation and completion rules. Date parsing rejects impossible dates instead of letting JS roll them over. <em>§6.1, §11</em></p></div>
+
+<div class="qa"><p class="q"><span>Q23</span>What are the roles and how are they stored?</p><p class="a"><b>Three roles in the <code>app_role</code> enum on <code>profiles</code>: customer, shop_owner, admin.</b> Shop-level permissions come from <code>shop_members.member_role</code> (owner/manager/staff). Role changes happen only through approval flows/trusted functions; the profile write-rule trigger blocks self-promotion. An admin is created manually in the database during setup. <em>§5.1, §5.5</em></p></div>
+
+<div class="qa"><p class="q"><span>Q24</span>Why does a booking keep the shop name/phone and vehicle name inside the booking row?</p><p class="a"><b>History integrity.</b> If a shop is renamed, a vehicle is edited or unpublished, or its photos change later, the customer and the shop still see exactly what was requested at that moment — the same reason pricing is snapshotted. <em>§5.1, §6.2</em></p></div>
+
+<div class="qa"><p class="q"><span>Q25</span>What was the biggest bug caught before delivery?</p><p class="a"><b>The Phase 11 audit found three real edge cases: completed rentals whose window hadn't ended could free the same dates for a second confirmation; a stale pending request whose pickup date had passed could still be confirmed; and shop team members could review their own shop.</b> All three were fixed in SQL, with unit tests mirroring the rules. <em>§9</em></p></div>
+
+<!-- ============================== 14. QUICK REF ============================== -->
+<h2 class="section" id="s14"><span class="num">14</span>Quick reference</h2>
+<p class="section-sub">Commands, glossary, and where to find each thing in the repository.</p>
+
+<div class="grid2">
+  <div class="card"><span class="k">Run &amp; verify</span><h4>Scripts</h4><p><code>npm run dev</code> — dev server on <code>http://localhost:5173</code><br /><code>npm run build</code> — <code>tsc -b &amp;&amp; vite build</code><br /><code>npm run preview</code> — serve the production build<br /><code>npm run lint</code> — oxlint<br /><code>npm test</code> — node:test via <code>tests/ts-resolve.mjs</code></p></div>
+  <div class="card"><span class="k">Environment</span><h4>Required variables</h4><p><code>VITE_SUPABASE_URL</code> — project URL<br /><code>VITE_SUPABASE_PUBLISHABLE_KEY</code> — publishable (anon) key only; a secret key is rejected at startup with an explanatory message.</p></div>
+</div>
+
+<table>
+  <thead><tr><th style="width:22%">I want to find…</th><th style="width:44%">File</th><th style="width:34%">Why it's there</th></tr></thead>
+  <tbody>
+    <tr><td>Route table &amp; guards</td><td><code>src/app/router/index.tsx</code>, <code>guards.tsx</code>, <code>features/auth/lib/roleRouting.ts</code></td><td>Single place that maps URL → page → guard chain.</td></tr>
+    <tr><td>Booking rules</td><td><code>src/features/bookings/lib/bookingMath.ts</code> + migration <code>…phase5_bookings.sql</code> + <code>…phase11_audit_fixes.sql</code></td><td>TS mirror and SQL truth for dates, overlap and permissions.</td></tr>
+    <tr><td>Money logic</td><td><code>src/features/finance/lib/money.ts</code>, <code>summary.ts</code> + <code>…phase8_payments_and_commission.sql</code></td><td>Formulas, rounding, snapshot trigger, ledgers.</td></tr>
+    <tr><td>Database schema reference</td><td><code>supabase/migrations/*.sql</code>, <code>supabase/setup_all.sql</code>, <code>supabase/README.md</code></td><td>Tables, enums, functions, policies, buckets, setup steps.</td></tr>
+    <tr><td>Tests</td><td><code>tests/phase11.test.ts</code></td><td>18 unit tests for booking dates, overlap, actions, money, summaries, ratings.</td></tr>
+    <tr><td>Design tokens</td><td><code>src/index.css</code> (<code>@theme</code>)</td><td>Colors, shadows, radii, animations used across every component.</td></tr>
+    <tr><td>Homepage composition</td><td><code>src/pages/public/HomePage.tsx</code>, <code>features/home/components/*</code></td><td>Hero, search, categories, how it works, why, live popular rides.</td></tr>
+  </tbody>
+</table>
+
+<table>
+  <thead><tr><th style="width:24%">Term</th><th style="width:76%">Meaning in this project</th></tr></thead>
+  <tbody>
+    <tr><td><b>RLS</b></td><td>Row Level Security — Postgres policies that filter which rows a role may read/write.</td></tr>
+    <tr><td><b>SECURITY DEFINER function</b></td><td>A SQL function that runs with its owner's privileges after validating the caller — used for approvals, bookings, moderation, commission.</td></tr>
+    <tr><td><b>Snapshot</b></td><td>Values copied onto a booking at creation (prices, rates, shop/vehicle display data) so later edits don't rewrite history.</td></tr>
+    <tr><td><b>Publishable key</b></td><td>Supabase's public browser key; safe by design only when RLS is enabled everywhere.</td></tr>
+    <tr><td><b>Guard</b></td><td>React Router layout that redirects based on auth context (UX), not the security boundary.</td></tr>
+    <tr><td><b>RPC</b></td><td>Stored Postgres function called via <code>supabase.rpc()</code>.</td></tr>
+    <tr><td><b>Dedupe key</b></td><td>Idempotency key on notifications so repeated trigger events never create duplicates.</td></tr>
+    <tr><td><b>Phase</b></td><td>Internal build increment (2–12) documented in migration filenames and the section 9 history; removed from user-facing UI.</td></tr>
+  </tbody>
+</table>
+
+<p class="footer-note">RideLocal (GoRide) — Project Report &amp; Architecture Dossier · 25 December 2026 · Prepared from repository sources: <code>src/</code>, <code>supabase/migrations/</code>, <code>tests/</code>, <code>package.json</code>, <code>README.md</code>. Companion file: <code>docs/GoRide-Project-Report.pdf</code>.</p>
+
+</body>
+</html>
