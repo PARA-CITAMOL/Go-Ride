@@ -38,6 +38,7 @@ export function toBooking(row: BookingRow): Booking {
     vehicleName: row.vehicle_name,
     vehicleImageUrl: row.vehicle_image_url,
     vehicleCategory: row.vehicle_category,
+    vehicleCustomCategory: row.vehicle_custom_category,
     shopName: row.shop_name,
     shopSlug: row.shop_slug,
     shopPhone: row.shop_phone,

@@ -27,12 +27,13 @@ import { useToast } from '@/components/ui/toast'
 import { FormAlert } from '@/features/auth/components/FormAlert'
 import { ShopStatusBadge } from '@/features/auth/components/ShopStatusBadge'
 import { getAuthErrorMessage } from '@/features/auth/lib/authErrors'
+import { VehiclePhoto } from '@/features/vehicles/components/VehiclePhoto'
 import { VehicleStatusBadge } from '@/features/vehicles/components/VehicleStatusBadge'
 import {
   formatPrice,
+  formatVehicleCategory,
   formatVehicleDate,
   shopVerificationLabel,
-  vehicleCategoryLabels,
   vehicleCategoryOptions,
   vehicleStatusConfig,
   vehicleTransmissionLabels,
@@ -94,7 +95,7 @@ function VehicleThumb({ vehicle, className }: { vehicle: VehicleWithShop; classN
       )}
     >
       {image ? (
-        <img src={image} alt="" loading="lazy" className="size-full object-cover" />
+        <img src={image} alt="" loading="lazy" className="size-full object-contain" />
       ) : (
         <Motorbike className="size-5 text-primary/50" strokeWidth={1.5} aria-hidden="true" />
       )}
@@ -556,7 +557,7 @@ export default function AdminVehiclesPage() {
                         {[vehicle.brand, vehicle.model, vehicle.modelYear]
                           .filter(Boolean)
                           .join(' · ')}{' '}
-                        · {vehicleCategoryLabels[vehicle.category]} ·{' '}
+                        · {formatVehicleCategory(vehicle.category, vehicle.customCategoryName)} ·{' '}
                         {vehicleTransmissionLabels[vehicle.transmission]}
                       </p>
                       <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[0.8rem] text-muted-foreground">
@@ -605,9 +606,10 @@ export default function AdminVehiclesPage() {
         title={dialogVehicle?.name ?? 'Listing details'}
         description={
           dialogVehicle
-            ? `${dialogVehicle.shop?.name ?? 'Unknown shop'} · ${
-                vehicleCategoryLabels[dialogVehicle.category]
-              }`
+            ? `${dialogVehicle.shop?.name ?? 'Unknown shop'} · ${formatVehicleCategory(
+                dialogVehicle.category,
+                dialogVehicle.customCategoryName,
+              )}`
             : undefined
         }
         onClose={() => setSelected(null)}
@@ -656,11 +658,12 @@ export default function AdminVehiclesPage() {
             <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
               <div className="overflow-hidden rounded-2xl border border-border bg-sand">
                 {activeImage ? (
-                  <img
-                    src={activeImage}
-                    alt={`${dialogVehicle.name} photo`}
-                    className="aspect-[4/3] w-full object-cover"
-                  />
+                  <div className="aspect-[4/3] w-full">
+                    <VehiclePhoto
+                      src={activeImage}
+                      alt={`${dialogVehicle.name} photo`}
+                    />
+                  </div>
                 ) : (
                   <div className="grid aspect-[4/3] w-full place-items-center text-primary/40">
                     <Motorbike className="size-10" strokeWidth={1.4} aria-hidden="true" />
@@ -677,7 +680,7 @@ export default function AdminVehiclesPage() {
                         onClick={() => setActiveImage(url)}
                         aria-pressed={activeImage === url}
                         className={cn(
-                          'block aspect-[4/3] w-full overflow-hidden rounded-xl border transition',
+                          'block aspect-[4/3] w-full overflow-hidden rounded-xl border bg-sand transition',
                           activeImage === url
                             ? 'border-primary ring-2 ring-ring/30'
                             : 'border-border hover:border-primary/30',
@@ -687,7 +690,7 @@ export default function AdminVehiclesPage() {
                           src={url}
                           alt={`Photo ${index + 1} of ${dialogVehicle.name}`}
                           loading="lazy"
-                          className="size-full object-cover"
+                          className="size-full object-contain"
                         />
                       </button>
                     </li>
@@ -753,7 +756,10 @@ export default function AdminVehiclesPage() {
                 />
                 <DetailItem
                   label="Category"
-                  value={vehicleCategoryLabels[dialogVehicle.category]}
+                  value={formatVehicleCategory(
+                    dialogVehicle.category,
+                    dialogVehicle.customCategoryName,
+                  )}
                 />
                 <DetailItem
                   label="Transmission"

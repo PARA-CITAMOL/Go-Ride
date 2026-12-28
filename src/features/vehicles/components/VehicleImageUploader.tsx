@@ -10,6 +10,7 @@ import {
   uploadVehicleImage,
   validateVehicleImage,
 } from '../services/vehicleStorageService'
+import { VehiclePhoto } from './VehiclePhoto'
 
 const MAX_IMAGES = 10
 
@@ -123,13 +124,12 @@ export function VehicleImageUploader({
           {images.map((url, index) => (
             <li
               key={url}
-              className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-muted"
+              className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-sand"
             >
-              <img
+              <VehiclePhoto
                 src={url}
                 alt={`Vehicle photo ${index + 1}`}
                 loading="lazy"
-                className="size-full object-cover"
               />
               {index === 0 && (
                 <span className="absolute left-2 top-2 rounded-full bg-primary px-2 py-0.5 text-[0.58rem] font-semibold uppercase tracking-[0.12em] text-primary-foreground">

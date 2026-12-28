@@ -173,15 +173,6 @@
   }
 }
 
-@keyframes ken-burns {
-  from {
-    transform: scale(1.02);
-  }
-  to {
-    transform: scale(1.14);
-  }
-}
-
 @keyframes shimmer {
   from {
     background-position: 200% 0;
@@ -262,10 +253,6 @@
   animation: drift 16s ease-in-out infinite;
 }
 
-.animate-ken-burns {
-  animation: ken-burns 22s ease-in-out infinite alternate;
-}
-
 .animate-pulse-ring {
   animation: pulse-ring 2.6s ease-out infinite;
 }
@@ -323,7 +310,6 @@
   .animate-scale-in,
   .animate-slide-down,
   .animate-drift,
-  .animate-ken-burns,
   .animate-pulse-ring,
   .animate-draw-line,
   .animate-grow-x,

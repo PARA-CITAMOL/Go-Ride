@@ -11,7 +11,7 @@ import {
 import type { Booking } from '@/features/bookings/types'
 import { BookingPriceBreakdown } from '@/features/finance/components/BookingPriceBreakdown'
 import { PaymentStatusBadge } from '@/features/finance/components/PaymentStatusBadge'
-import { vehicleCategoryLabels } from '@/features/vehicles/lib/vehicleLabels'
+import { formatVehicleCategory } from '@/features/vehicles/lib/vehicleLabels'
 
 export function AdminBookingDetailDialog({
   booking,
@@ -46,7 +46,10 @@ export function AdminBookingDetailDialog({
             <PaymentStatusBadge status={booking.paymentStatus} />
             {booking.vehicleCategory && (
               <span className="rounded-full border border-border px-2.5 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                {vehicleCategoryLabels[booking.vehicleCategory]}
+                {formatVehicleCategory(
+                  booking.vehicleCategory,
+                  booking.vehicleCustomCategory,
+                )}
               </span>
             )}
             <span className="text-xs text-muted-foreground">

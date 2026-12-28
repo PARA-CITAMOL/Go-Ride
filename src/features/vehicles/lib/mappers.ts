@@ -15,6 +15,7 @@ export function toVehicle(row: VehicleRow): Vehicle {
     brand: row.brand,
     model: row.model,
     category: row.category,
+    customCategoryName: row.custom_category_name,
     description: row.description,
     vehicleType: row.vehicle_type,
     transmission: row.transmission,

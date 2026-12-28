@@ -22,9 +22,10 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { FormAlert } from '@/features/auth/components/FormAlert'
 import { getAuthErrorMessage } from '@/features/auth/lib/authErrors'
 import { BookingRequestCard } from '@/features/bookings/components/BookingRequestCard'
+import { VehiclePhoto } from '@/features/vehicles/components/VehiclePhoto'
 import {
   formatPrice,
-  vehicleCategoryLabels,
+  formatVehicleCategory,
   vehicleTransmissionLabels,
 } from '@/features/vehicles/lib/vehicleLabels'
 import { fetchPublicVehicleById } from '@/features/vehicles/services/vehicleService'
@@ -164,12 +165,12 @@ export default function VehicleDetailPage() {
                 )}
               </div>
 
-              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border bg-sand shadow-card lg:aspect-auto lg:min-h-96 lg:flex-1">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border bg-sand shadow-card">
                 {currentImage ? (
-                  <img
+                  <VehiclePhoto
                     src={currentImage}
                     alt={`${vehicle.name} — ${vehicle.brand} ${vehicle.model}`}
-                    className="size-full object-cover"
+                    loading="eager"
                   />
                 ) : (
                   <div className="grid size-full place-items-center">
@@ -179,7 +180,7 @@ export default function VehicleDetailPage() {
                   </div>
                 )}
                 <Badge variant="glass" className="absolute left-4 top-4 sm:left-5 sm:top-5">
-                  {vehicleCategoryLabels[vehicle.category]}
+                  {formatVehicleCategory(vehicle.category, vehicle.customCategoryName)}
                 </Badge>
                 {images.length > 1 && (
                   <span className="absolute right-4 top-4 rounded-full bg-ink/70 px-2.5 py-1 text-[0.68rem] font-semibold text-white backdrop-blur-sm sm:right-5 sm:top-5">
@@ -198,7 +199,7 @@ export default function VehicleDetailPage() {
                         aria-pressed={currentImage === url}
                         aria-label={`Show photo ${index + 1} of ${vehicle.name}`}
                         className={cn(
-                          'block aspect-[4/3] w-full overflow-hidden rounded-xl border transition',
+                          'block aspect-[4/3] w-full overflow-hidden rounded-xl border bg-sand transition',
                           currentImage === url
                             ? 'border-primary ring-2 ring-ring/30'
                             : 'border-border hover:border-primary/30',
@@ -208,7 +209,7 @@ export default function VehicleDetailPage() {
                           src={url}
                           alt=""
                           loading="lazy"
-                          className="size-full object-cover"
+                          className="size-full object-contain"
                         />
                       </button>
                     </li>
@@ -306,7 +307,7 @@ export default function VehicleDetailPage() {
                   <DetailItem label="Model year" value={vehicle.modelYear} />
                   <DetailItem
                     label="Category"
-                    value={vehicleCategoryLabels[vehicle.category]}
+                    value={formatVehicleCategory(vehicle.category, vehicle.customCategoryName)}
                   />
                   <DetailItem
                     label="Transmission"

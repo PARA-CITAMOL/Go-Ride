@@ -1086,7 +1086,7 @@ begin;
 
 do $$
 begin
-  create type public.vehicle_category as enum ('scooter', 'motorcycle', 'premium_motorcycle');
+  create type public.vehicle_category as enum ('scooter', 'motorcycle', 'premium_motorcycle', 'other');
 exception
   when duplicate_object then null;
 end
@@ -1119,6 +1119,7 @@ create table if not exists public.vehicles (
   brand text not null,
   model text not null,
   category public.vehicle_category not null default 'scooter',
+  custom_category_name text,
   description text,
   vehicle_type text,
   transmission public.vehicle_transmission not null default 'automatic',
@@ -1139,6 +1140,7 @@ create table if not exists public.vehicles (
   constraint vehicles_name_length check (char_length(name) between 2 and 120),
   constraint vehicles_brand_length check (char_length(brand) between 1 and 80),
   constraint vehicles_model_length check (char_length(model) between 1 and 80),
+  constraint vehicles_custom_category_name_length check (custom_category_name is null or char_length(custom_category_name) between 2 and 40),
   constraint vehicles_description_length check (description is null or char_length(description) <= 2000),
   constraint vehicles_type_length check (vehicle_type is null or char_length(vehicle_type) <= 80),
   constraint vehicles_color_length check (color is null or char_length(color) <= 40),
@@ -1219,6 +1221,15 @@ begin
   new.color := nullif(trim(coalesce(new.color, '')), '');
   new.registration_number := nullif(trim(coalesce(new.registration_number, '')), '');
   new.rejection_reason := nullif(trim(coalesce(new.rejection_reason, '')), '');
+  new.custom_category_name := nullif(trim(coalesce(new.custom_category_name, '')), '');
+
+  if new.category::text = 'other' then
+    if new.custom_category_name is null or char_length(new.custom_category_name) < 2 then
+      raise exception 'Enter a custom category name when the category is Other.' using errcode = '22023';
+    end if;
+  else
+    new.custom_category_name := null;
+  end if;
 
   if new.images is not null then
     new.images := array(
@@ -1536,6 +1547,7 @@ grant select (
   brand,
   model,
   category,
+  custom_category_name,
   description,
   vehicle_type,
   transmission,
@@ -1701,6 +1713,7 @@ create table if not exists public.bookings (
   vehicle_name text not null,
   vehicle_image_url text,
   vehicle_category public.vehicle_category,
+  vehicle_custom_category text,
   shop_name text not null,
   shop_slug text,
   shop_phone text,
@@ -1726,6 +1739,7 @@ create table if not exists public.bookings (
   constraint bookings_rejection_reason_length check (rejection_reason is null or char_length(rejection_reason) <= 500),
   constraint bookings_cancellation_reason_length check (cancellation_reason is null or char_length(cancellation_reason) <= 500),
   constraint bookings_vehicle_name_length check (char_length(vehicle_name) between 2 and 120),
+  constraint bookings_vehicle_custom_category_length check (vehicle_custom_category is null or char_length(vehicle_custom_category) between 2 and 40),
   constraint bookings_shop_name_length check (char_length(shop_name) between 2 and 120)
 );
 
@@ -1978,6 +1992,7 @@ begin
         vehicle_name,
         vehicle_image_url,
         vehicle_category,
+        vehicle_custom_category,
         shop_name,
         shop_slug,
         shop_phone,
@@ -2003,6 +2018,7 @@ begin
         vehicle_row.name,
         coalesce(vehicle_row.primary_image_url, vehicle_row.images[1]),
         vehicle_row.category,
+        vehicle_row.custom_category_name,
         shop_row.name,
         shop_row.slug,
         shop_row.phone,
@@ -3971,6 +3987,7 @@ begin
         vehicle_name,
         vehicle_image_url,
         vehicle_category,
+        vehicle_custom_category,
         shop_name,
         shop_slug,
         shop_phone,
@@ -3996,6 +4013,7 @@ begin
         vehicle_row.name,
         coalesce(vehicle_row.primary_image_url, vehicle_row.images[1]),
         vehicle_row.category,
+        vehicle_row.custom_category_name,
         shop_row.name,
         shop_row.slug,
         shop_row.phone,

@@ -16,7 +16,7 @@ export function BookingVehicleThumb({
       )}
     >
       {imageUrl ? (
-        <img src={imageUrl} alt="" loading="lazy" className="size-full object-cover" />
+        <img src={imageUrl} alt="" loading="lazy" className="size-full object-contain" />
       ) : (
         <Motorbike className="size-5 text-primary/50" strokeWidth={1.5} aria-hidden="true" />
       )}

@@ -28,8 +28,8 @@ import { useAuth } from '@/features/auth/hooks/useAuth'
 import { VehicleStatusBadge } from '@/features/vehicles/components/VehicleStatusBadge'
 import {
   formatPrice,
+  formatVehicleCategory,
   formatVehicleDate,
-  vehicleCategoryLabels,
   vehicleCategoryOptions,
   vehicleStatusConfig,
   vehicleTransmissionLabels,
@@ -64,7 +64,7 @@ function VehicleThumb({ vehicle, className }: { vehicle: Vehicle; className?: st
       )}
     >
       {image ? (
-        <img src={image} alt="" loading="lazy" className="size-full object-cover" />
+        <img src={image} alt="" loading="lazy" className="size-full object-contain" />
       ) : (
         <Motorbike className="size-5 text-primary/50" strokeWidth={1.5} aria-hidden="true" />
       )}
@@ -517,7 +517,7 @@ export default function ShopVehiclesPage() {
                       <VehicleStatusBadge status={vehicle.status} />
                     </td>
                     <td className="px-4 py-4 text-xs text-muted-foreground">
-                      {vehicleCategoryLabels[vehicle.category]}
+                      {formatVehicleCategory(vehicle.category, vehicle.customCategoryName)}
                     </td>
                     <td className="px-4 py-4 font-semibold">
                       ৳{formatPrice(vehicle.dailyPrice)}
@@ -557,7 +557,7 @@ export default function ShopVehiclesPage() {
                     </div>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {[vehicle.brand, vehicle.model].join(' · ')} ·{' '}
-                      {vehicleCategoryLabels[vehicle.category]}
+                      {formatVehicleCategory(vehicle.category, vehicle.customCategoryName)}
                     </p>
                     <p className="mt-1 text-sm font-semibold">
                       ৳{formatPrice(vehicle.dailyPrice)}

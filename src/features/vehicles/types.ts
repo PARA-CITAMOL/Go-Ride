@@ -1,6 +1,10 @@
 import type { VerificationStatus } from '@/features/auth/types'
 
-export type VehicleCategory = 'scooter' | 'motorcycle' | 'premium_motorcycle'
+export type VehicleCategory =
+  | 'scooter'
+  | 'motorcycle'
+  | 'premium_motorcycle'
+  | 'other'
 export type VehicleTransmission = 'automatic' | 'manual'
 export type VehicleStatus = 'draft' | 'published' | 'unpublished' | 'under_review' | 'rejected'
 
@@ -24,6 +28,7 @@ export interface Vehicle {
   brand: string
   model: string
   category: VehicleCategory
+  customCategoryName: string | null
   description: string | null
   vehicleType: string | null
   transmission: VehicleTransmission
@@ -49,6 +54,7 @@ export interface VehicleRow {
   brand: string
   model: string
   category: VehicleCategory
+  custom_category_name: string | null
   description: string | null
   vehicle_type: string | null
   transmission: VehicleTransmission
@@ -94,6 +100,7 @@ export interface VehicleInput {
   brand: string
   model: string
   category: VehicleCategory
+  customCategoryName: string | null
   description: string | null
   vehicleType: string | null
   transmission: VehicleTransmission

@@ -39,6 +39,7 @@ export interface BookingRow {
   vehicle_name: string
   vehicle_image_url: string | null
   vehicle_category: VehicleCategory | null
+  vehicle_custom_category: string | null
   shop_name: string
   shop_slug: string | null
   shop_phone: string | null
@@ -85,6 +86,7 @@ export interface Booking {
   vehicleName: string
   vehicleImageUrl: string | null
   vehicleCategory: VehicleCategory | null
+  vehicleCustomCategory: string | null
   shopName: string
   shopSlug: string | null
   shopPhone: string | null

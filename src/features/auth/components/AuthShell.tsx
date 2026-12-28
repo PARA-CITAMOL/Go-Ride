@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react'
 import type { ReactNode } from 'react'
-import authPhoto from '@/assets/images/auth-riders.jpg'
+import authPhoto from '@/assets/images/auth-scooter-sunset.jpg'
 import { Badge } from '@/components/ui/badge'
 
 interface AuthShellProps {
@@ -102,11 +102,11 @@ export function AuthShell({
         <aside className="relative hidden min-h-[560px] lg:block">
           <img
             src={authPhoto}
-            alt="An orange scooter parked on a seafront promenade at sunset"
+            alt="An orange and cream scooter parked on a stone seafront promenade at sunset"
             loading="eager"
             fetchPriority="high"
             decoding="async"
-            className="animate-ken-burns absolute inset-0 size-full object-cover object-bottom"
+            className="absolute inset-0 size-full object-cover object-[60%_65%]"
           />
           <div
             aria-hidden="true"

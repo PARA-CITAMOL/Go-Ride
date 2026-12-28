@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Motorbike, Search, SlidersHorizontal, Store, X } from 'lucide-react'
+import { Motorbike, Search, Shapes, SlidersHorizontal, Store, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -16,6 +16,7 @@ import { getAuthErrorMessage } from '@/features/auth/lib/authErrors'
 import { VehicleCard } from '@/features/vehicles/components/VehicleCard'
 import { vehicleCategories } from '@/features/vehicles/data/categories'
 import {
+  categoryNameToSlug,
   publicCategoryToVehicleCategory,
   vehicleCategoryLabels,
   vehicleTransmissionLabels,
@@ -33,6 +34,13 @@ const sortOptions: Array<{ value: SortOption; label: string }> = [
 ]
 
 const SORT_VALUES = sortOptions.map((option) => option.value)
+
+const CUSTOM_CATEGORY_PREFIX = 'custom-'
+
+interface CustomCategoryFilter {
+  slug: string
+  name: string
+}
 
 const categoryPillClass =
   'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors'
@@ -92,8 +100,13 @@ export default function VehiclesPage() {
 
   const searchInput = searchParams.get('q') ?? searchParams.get('location') ?? ''
   const searchTerm = searchInput.trim()
-  const activeCategory: 'all' | VehicleCategory =
-    publicCategoryToVehicleCategory[searchParams.get('category') ?? ''] ?? 'all'
+  const categoryParam = searchParams.get('category') ?? ''
+  const customCategorySlug = categoryParam.startsWith(CUSTOM_CATEGORY_PREFIX)
+    ? categoryParam.slice(CUSTOM_CATEGORY_PREFIX.length)
+    : null
+  const activeCategory: 'all' | VehicleCategory = customCategorySlug
+    ? 'all'
+    : publicCategoryToVehicleCategory[categoryParam] ?? 'all'
   const transmissionParam = searchParams.get('transmission')
   const transmission: 'all' | VehicleTransmission =
     transmissionParam === 'automatic' || transmissionParam === 'manual'
@@ -120,10 +133,36 @@ export default function VehiclesPage() {
     return [...cities].sort((a, b) => a.localeCompare(b))
   }, [vehicles])
 
+  const customCategories = useMemo<CustomCategoryFilter[]>(() => {
+    const bySlug = new Map<string, CustomCategoryFilter>()
+    for (const vehicle of vehicles) {
+      if (vehicle.category !== 'other') continue
+      const name = vehicle.customCategoryName?.trim()
+      if (!name) continue
+      const slug = categoryNameToSlug(name)
+      if (!bySlug.has(slug)) bySlug.set(slug, { slug, name })
+    }
+    return [...bySlug.values()].sort((a, b) => a.name.localeCompare(b.name))
+  }, [vehicles])
+
+  const activeCustomCategory = customCategorySlug
+    ? customCategories.find((entry) => entry.slug === customCategorySlug) ?? null
+    : null
+
   const filtered = useMemo(() => {
     const term = searchTerm.toLowerCase()
     const matches = vehicles.filter((vehicle) => {
-      if (activeCategory !== 'all' && vehicle.category !== activeCategory) return false
+      if (activeCustomCategory) {
+        if (vehicle.category !== 'other') return false
+        if (
+          categoryNameToSlug(vehicle.customCategoryName?.trim() ?? '') !==
+          activeCustomCategory.slug
+        ) {
+          return false
+        }
+      } else if (activeCategory !== 'all' && vehicle.category !== activeCategory) {
+        return false
+      }
       if (transmission !== 'all' && vehicle.transmission !== transmission) return false
       if (city !== 'all' && vehicle.shop?.city !== city) return false
       if (!term) return true
@@ -131,6 +170,7 @@ export default function VehiclesPage() {
         vehicle.name,
         vehicle.brand,
         vehicle.model,
+        vehicle.customCategoryName,
         vehicle.shop?.name,
         vehicle.shop?.city,
       ]
@@ -143,7 +183,7 @@ export default function VehiclesPage() {
       if (sort === 'price-desc') return b.dailyPrice - a.dailyPrice
       return b.createdAt.localeCompare(a.createdAt)
     })
-  }, [vehicles, activeCategory, transmission, city, searchTerm, sort])
+  }, [vehicles, activeCategory, activeCustomCategory, transmission, city, searchTerm, sort])
 
   function setParam(key: string, value: string | null) {
     setSearchParams(
@@ -199,7 +239,13 @@ export default function VehiclesPage() {
       onRemove: () => handleSearchChange(''),
     })
   }
-  if (activeCategory !== 'all') {
+  if (activeCustomCategory) {
+    activeFilters.push({
+      key: 'category',
+      label: `Category: ${activeCustomCategory.name}`,
+      onRemove: () => setParam('category', null),
+    })
+  } else if (activeCategory !== 'all') {
     activeFilters.push({
       key: 'category',
       label: `Category: ${vehicleCategoryLabels[activeCategory]}`,
@@ -397,6 +443,23 @@ export default function VehiclesPage() {
                       </Link>
                     )
                   })}
+                  {customCategories.map((entry) => {
+                    const active = activeCustomCategory?.slug === entry.slug
+                    return (
+                      <Link
+                        key={`${CUSTOM_CATEGORY_PREFIX}${entry.slug}`}
+                        to={catalogHref(`${CUSTOM_CATEGORY_PREFIX}${entry.slug}`)}
+                        className={cn(
+                          sidebarLinkClass,
+                          active ? sidebarLinkActiveClass : sidebarLinkInactiveClass,
+                        )}
+                        aria-current={active ? 'true' : undefined}
+                      >
+                        <Shapes className="size-4 shrink-0" aria-hidden="true" />
+                        {entry.name}
+                      </Link>
+                    )
+                  })}
                 </nav>
               </div>
             </Card>
@@ -437,14 +500,33 @@ export default function VehiclesPage() {
                   </Link>
                 )
               })}
+              {customCategories.map((entry) => {
+                const active = activeCustomCategory?.slug === entry.slug
+                return (
+                  <Link
+                    key={`${CUSTOM_CATEGORY_PREFIX}${entry.slug}`}
+                    to={catalogHref(`${CUSTOM_CATEGORY_PREFIX}${entry.slug}`)}
+                    className={cn(
+                      categoryPillClass,
+                      active ? categoryPillActiveClass : categoryPillInactiveClass,
+                    )}
+                    aria-current={active ? 'true' : undefined}
+                  >
+                    <Shapes className="size-3.5 shrink-0" aria-hidden="true" />
+                    {entry.name}
+                  </Link>
+                )
+              })}
             </div>
 
             <div className="mt-5 flex flex-wrap items-end justify-between gap-3 lg:mt-0">
               <div>
                 <h2 className="text-xl font-bold tracking-tight">
-                  {activeCategory === 'all'
-                    ? 'Published rides'
-                    : vehicleCategoryLabels[activeCategory]}
+                  {activeCustomCategory
+                    ? activeCustomCategory.name
+                    : activeCategory === 'all'
+                      ? 'Published rides'
+                      : vehicleCategoryLabels[activeCategory]}
                 </h2>
                 {!vehiclesQuery.isLoading && !vehiclesQuery.isError && (
                   <p className="mt-1 text-xs text-muted-foreground">

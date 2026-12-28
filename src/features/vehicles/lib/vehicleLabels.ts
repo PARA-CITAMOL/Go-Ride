@@ -17,13 +17,34 @@ export const vehicleCategoryLabels: Record<VehicleCategory, string> = {
   scooter: 'Scooter',
   motorcycle: 'Motorcycle',
   premium_motorcycle: 'Premium motorcycle',
+  other: 'Other',
 }
 
 export const vehicleCategoryOptions: Array<{ value: VehicleCategory; label: string }> = [
   { value: 'scooter', label: vehicleCategoryLabels.scooter },
   { value: 'motorcycle', label: vehicleCategoryLabels.motorcycle },
   { value: 'premium_motorcycle', label: vehicleCategoryLabels.premium_motorcycle },
+  { value: 'other', label: vehicleCategoryLabels.other },
 ]
+
+export function formatVehicleCategory(
+  category: VehicleCategory,
+  customCategoryName?: string | null,
+): string {
+  if (category === 'other') {
+    return customCategoryName?.trim() || vehicleCategoryLabels.other
+  }
+  return vehicleCategoryLabels[category]
+}
+
+export function categoryNameToSlug(name: string): string {
+  const slug = name
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, '-')
+    .replace(/^-+|-+$/g, '')
+  return slug || encodeURIComponent(name.trim().toLowerCase())
+}
 
 export const vehicleTransmissionLabels: Record<VehicleTransmission, string> = {
   automatic: 'Automatic',
@@ -42,12 +63,6 @@ export const publicCategoryToVehicleCategory: Partial<Record<string, VehicleCate
   scooters: 'scooter',
   motorcycles: 'motorcycle',
   'premium-bikes': 'premium_motorcycle',
-}
-
-export const vehicleCategoryToPublicSlug: Record<VehicleCategory, string> = {
-  scooter: 'scooters',
-  motorcycle: 'motorcycles',
-  premium_motorcycle: 'premium-bikes',
 }
 
 interface StatusConfig {

@@ -63,6 +63,7 @@ function vehicleDefaults(vehicle: Vehicle | null): VehicleFormValues {
     brand: vehicle?.brand ?? '',
     model: vehicle?.model ?? '',
     category: vehicle?.category ?? 'scooter',
+    customCategoryName: vehicle?.customCategoryName ?? '',
     modelYear: vehicle?.modelYear != null ? String(vehicle.modelYear) : '',
     description: vehicle?.description ?? '',
     transmission: vehicle?.transmission ?? 'automatic',
@@ -127,12 +128,14 @@ function VehicleForm({ shop, vehicle }: VehicleFormProps) {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm<VehicleFormValues>({
     resolver: zodResolver(vehicleFormSchema),
     defaultValues: vehicleDefaults(vehicle),
   })
 
+  const selectedCategory = watch('category')
   const busy = pendingIntent !== null
   const canSubmitForReview =
     !vehicle ||
@@ -325,6 +328,16 @@ function VehicleForm({ shop, vehicle }: VehicleFormProps) {
               </Select>
               <FieldError id="vehicle-category-error" message={errors.category?.message} />
             </div>
+
+            {selectedCategory === 'other' && (
+              <AuthField
+                label="Custom category name"
+                placeholder="Car, van, bicycle…"
+                hint="Shown on your listing instead of the word “Other”."
+                error={errors.customCategoryName?.message}
+                {...register('customCategoryName')}
+              />
+            )}
 
             <div>
               <Label htmlFor="vehicle-description">Description</Label>

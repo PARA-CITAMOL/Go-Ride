@@ -41,7 +41,7 @@ import type { Booking } from '@/features/bookings/types'
 import { BookingPriceBreakdown } from '@/features/finance/components/BookingPriceBreakdown'
 import { PaymentStatusBadge } from '@/features/finance/components/PaymentStatusBadge'
 import { paymentStatusConfig } from '@/features/finance/lib/paymentLabels'
-import { vehicleCategoryLabels } from '@/features/vehicles/lib/vehicleLabels'
+import { formatVehicleCategory } from '@/features/vehicles/lib/vehicleLabels'
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -203,7 +203,10 @@ export default function ShopBookingDetailPage() {
                     <p className="text-base font-semibold">{booking.vehicleName}</p>
                     {booking.vehicleCategory && (
                       <p className="mt-0.5 text-xs text-muted-foreground">
-                        {vehicleCategoryLabels[booking.vehicleCategory]}
+                        {formatVehicleCategory(
+                          booking.vehicleCategory,
+                          booking.vehicleCustomCategory,
+                        )}
                       </p>
                     )}
                     {booking.vehicleId ? (

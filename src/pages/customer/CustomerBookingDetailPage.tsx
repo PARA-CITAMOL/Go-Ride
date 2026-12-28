@@ -39,7 +39,7 @@ import type { Booking } from '@/features/bookings/types'
 import { BookingPriceBreakdown } from '@/features/finance/components/BookingPriceBreakdown'
 import { PaymentStatusBadge } from '@/features/finance/components/PaymentStatusBadge'
 import { BookingReviewPanel } from '@/features/reviews/components/BookingReviewPanel'
-import { vehicleCategoryLabels } from '@/features/vehicles/lib/vehicleLabels'
+import { formatVehicleCategory } from '@/features/vehicles/lib/vehicleLabels'
 import { cn } from '@/lib/utils'
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
@@ -247,7 +247,10 @@ export default function CustomerBookingDetailPage() {
                     )}
                     {booking.vehicleCategory && (
                       <p className="mt-0.5 text-xs text-muted-foreground">
-                        {vehicleCategoryLabels[booking.vehicleCategory]}
+                        {formatVehicleCategory(
+                          booking.vehicleCategory,
+                          booking.vehicleCustomCategory,
+                        )}
                       </p>
                     )}
                     <p className="mt-2 text-xs text-muted-foreground">
